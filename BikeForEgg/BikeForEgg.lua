@@ -263,8 +263,6 @@ local function createBFEUIAdapter()
 
     addLog("[ClipperHub] mulai...")
 
-    local loaded, loadError = pcall(function()
-
     local Players = game:GetService("Players")
     local TweenService = game:GetService("TweenService")
     local UserInputService = game:GetService("UserInputService")
@@ -656,6 +654,7 @@ local function createBFEUIAdapter()
     	return box
     end
 
+    local loaded, loadError = pcall(function()
     function Tempete:CreateWindow(opts)
     	opts = opts or {}
     	local name = opts.Name or CONFIG.Name
