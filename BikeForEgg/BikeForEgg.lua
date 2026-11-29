@@ -1300,7 +1300,7 @@ local function createBFEUIAdapter()
     function BFEUI:page(id, label, iconName)
         if self.pages[id] then return self.pages[id] end
         local tab = self.window:AddTab(label or id, PAGE_ICONS[iconName])
-        local page = setmetatable({ id = id, label = label, tab = tab, ui = self }, Page)
+        local page = setmetatable({ id = id, title = label, tab = tab, ui = self }, Page)
         self.pages[id] = page
         self.pageOrder[#self.pageOrder + 1] = page
         tab.Button.MouseButton1Click:Connect(function()
