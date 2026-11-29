@@ -1125,15 +1125,15 @@ function Tempete:CreateWindow(opts)
 	window:SelectTab(home)
 	addLog("[ClipperHub] " .. tostring(#window.Tabs) .. " tab selesai dibuat")
 
--- ===================== CLIPPERHUB TFFA FEATURES (ClipperHub UI bridge) =====================
--- Source modules are the deobfuscated feature code from ClipperHub-TFFA.lua. The
--- original menu shell is intentionally replaced by the ClipperHub/Tempete UI.
--- They are inlined as real Lua functions so executors without loadstring/load
--- still receive every feature control.
+ 
+ 
+ 
+ 
+ 
 local MODULES = {}
 
--- module: logging
--- Compatibility API only. User release has no runtime diagnostic collection.
+ 
+ 
 MODULES.logging = function(ctx)
 ctx.buildId="clipperhub-tffa-v10"
 local function inert() return false end
@@ -1148,8 +1148,8 @@ ctx.flushLog=function()return true,'Logging disabled'end
 end
 
 
--- module: config
--- ClipperHub / config
+ 
+ 
 MODULES.config = function(ctx)
 local Http = ctx.services.Http
 local function save(...) return ctx.save(...) end
@@ -1171,21 +1171,21 @@ end
 
 local cfg = {Train=false, X2=false, Throw=false, Equip=false, AllInOne=false, ThrowsPerTurn=1, Upgrade=false, Food=false,
     Sell=false, SellAtCount=50, AutoSaveConfig=false, BoostFPS=false, AntiAFK=true, PlotUpgrade=false, IndexClaim=false, IndexCollect=false,
-    -- Preserve the previous always-fast presentation until the user opts out.
+     
     X2ThrowSpeed=true,
-    -- Glass menu toggle key.
+     
     MenuKey="RightControl",
     DreamlandAuto=false, DreamlandClaim=false, DreamlandStop24=true, DreamlandTarget="Auto",
     DreamlandCash=false,DreamlandTraining=false,DreamlandPotion=false,DreamlandPotionTarget=4,
     FeastFarm=false,FeastCook=false,FeastCookSize="Regular",FeastClaim=false,FeastGobbler=false,FeastIndex=false,FeastMega=false,
     FreezePieces=false,FreezeIndex=false,FreezePlace=false,FreezeCube=false,
-    -- Legacy filter values round-trip for compatibility, but Auto Sell always sells all Backpack pets.
+     
     SellMode="Filtered", SellIncomeMax="",
     SellNormal=true, SellGold=false, SellDiamond=false, SellEmerald=false, SellRuby=false, SellRainbow=false,
-    -- KeepPercent is retained for saved-config compatibility; Food no longer uses it.
+     
     TrainSeconds=60, KeepPercent=30, ThrowX=19, ThrowY=4.82, ThrowZ=-43}
--- Auto Sell rarity/mutation filter (OFF = native SELL ALL set). Defaults sell
--- low rarities with no mutation; everything else is kept until selected.
+ 
+ 
 cfg.SellFilter=false
 for _,r in ipairs({"Common","Uncommon","Rare","Epic","Legendary"}) do cfg["SellR_"..r]=true end
 for _,r in ipairs({"Mythic","Secret","Divine","Celestial","Eternal","Cosmic","Supreme","Sovereign"}) do cfg["SellR_"..r]=false end
@@ -1195,7 +1195,7 @@ local configFile = ctx.dataPath("ClipperHub-TFFA.json")
 if type(readfile) == "function" then
     local function readConfig(path) return pcall(function() return Http:JSONDecode(readfile(path)) end) end
     local ok,data=readConfig(configFile)
-    -- Preserve the old file, read it only when no valid folder config exists.
+     
     if not ok or type(data)~="table" then ok,data=readConfig("ClipperHub-TFFA.json") end
     if ok and type(data) == "table" then
         for k, v in pairs(cfg) do
@@ -1203,7 +1203,7 @@ if type(readfile) == "function" then
             if type(value) == type(v) and (type(value)~="number"
                 or (value==value and value>-math.huge and value<math.huge)) then cfg[k] = value end
         end
-        -- Older releases always saved menu changes; preserve that preference.
+         
         if data.AutoSaveConfig==nil then cfg.AutoSaveConfig=true end
     end
 end
@@ -1213,7 +1213,7 @@ cfg.DreamlandPotionTarget=math.floor(math.clamp(cfg.DreamlandPotionTarget,1,1000
 if cfg.SellAtCount~=cfg.SellAtCount or math.abs(cfg.SellAtCount)==math.huge then cfg.SellAtCount=50 end
 cfg.SellAtCount = math.floor(math.clamp(cfg.SellAtCount,1,1000000))
 cfg.KeepPercent = math.clamp(cfg.KeepPercent, 0, 100)
--- Only keys offered by the menu's keybind row are accepted.
+ 
 if not ({RightShift=true,LeftControl=true,RightControl=true,Insert=true,F1=true,F2=true})[cfg.MenuKey] then cfg.MenuKey="RightControl" end
 if cfg.SellMode~="All" and cfg.SellMode~="Filtered" then cfg.SellMode="Filtered" end
 if not ({Regular=true,Big=true,Mega=true})[cfg.FeastCookSize] then cfg.FeastCookSize="Regular" end
@@ -1251,8 +1251,8 @@ end
 local function queueSave()
     local ok,json=pcall(function() return Http:JSONEncode(cfg) end)
     if not ok then return false,tostring(json) end
-    -- Keep the disk-error backoff even when the user edits another option
-    -- replace only the queued payload with the newest snapshot.
+     
+     
     pendingJson=json
     return ctx.flushConfig()
 end
@@ -1260,12 +1260,12 @@ function ctx.save()
     if not cfg.AutoSaveConfig then return false,"Auto Save Config is OFF" end
     return queueSave()
 end
--- Explicit "Save Config" action: writes the current snapshot even when
--- automatic saving is OFF (same queued/cinema-safe writer).
+ 
+ 
 function ctx.saveConfigNow() return queueSave() end
 function ctx.setAutoSaveConfig(enabled)
     cfg.AutoSaveConfig=enabled==true
-    -- Persist this explicit switch even when turning automatic writes OFF.
+     
     return queueSave()
 end
 
@@ -1273,8 +1273,8 @@ ctx.cfg, ctx.configFile = cfg, configFile
 end
 
 
--- module: utilities
--- ClipperHub / utilities
+ 
+ 
 MODULES.utilities = function(ctx)
 local player = ctx.player
 local pg = ctx.pg
@@ -1301,8 +1301,8 @@ function ctx.featureEnabled(name)
         if target and target.mode=='freeze' then return cfg.FreezePieces==true or cfg.FreezeIndex==true end
         return cfg.DreamlandAuto==true
     end
-    -- Auto Feast Farm: during the native Feast window, throw back-to-back
-    -- (every catch may bring an ingredient) and skip training.
+     
+     
     if cfg.FeastFarm==true and (name=="Throw" or name=="Train" or name=="X2")
         and ctx.feastFarmActive and ctx.feastFarmActive() then
         return name=="Throw"
@@ -1326,8 +1326,8 @@ function ctx.checkAction()
     assert(ctx.state.alive and (ctx.state.running or ctx.state.throwDraining),"Stopped")
     local name=ctx.state.actionFeature
     assert(not ctx.state.nativeCinemaActive or name=="Throw","Game throw in progress")
-    -- A pending cinema is permission to drain the committed Throw only. It must
-    -- never suspend OFF/revision guards for a stale Train/Sell/purchase action.
+     
+     
     if name then assert(ctx.actionActive(name),"Action changed") end
 end
 function ctx.completeCommittedThrow()
@@ -1366,8 +1366,8 @@ function ctx.waitFor(fn, seconds)
         if result then return result end
         task.wait(0.05)
     until os.clock() >= deadline
-    -- The executor-hosted label may be unreadable to native callback threads.
-    -- Keep diagnostics in ordinary state so timeout reporting cannot fault too.
+     
+     
     error("Timed out: " .. tostring(ctx.state.statusText or "waiting for game state"), 0)
 end
 function ctx.pause(seconds)
@@ -1397,7 +1397,7 @@ function ctx.closeAnimals()
     end
     error("My Animals did not close", 0)
 end
--- Explicit short-scale suffixes; unknown formats remain unknown, never zero.
+ 
 local suffix = {k=1e3,m=1e6,b=1e9,t=1e12,qa=1e15,qi=1e18,sx=1e21,sp=1e24,
     oc=1e27,no=1e30,dc=1e33,ud=1e36,dd=1e39,td=1e42,qad=1e45,qid=1e48,
     sxd=1e51,spd=1e54,ocd=1e57,nod=1e60,vg=1e63}
@@ -1431,8 +1431,8 @@ function ctx.rateAmount(str)
     return amount(text)
 end
 
--- Price signs may be PlayerGui billboards adorning world parts, rather than
--- descendants of the world part. Index GUI hosts once and maintain by events.
+ 
+ 
 local worldGuis = {}
 local function indexGui(obj)
     if obj:IsA("BillboardGui") or obj:IsA("SurfaceGui") then worldGuis[obj] = true end
@@ -1482,7 +1482,7 @@ function ctx.worldGuiSample(limit)
     end
     return result
 end
--- Diagnostic requests are inert in production; never evaluate sample callbacks.
+ 
 function ctx.dataIssue() end
 function ctx.money()
     local l = ui("StatsGui.Container.MoneyDisplay.ValueLabel")
@@ -1492,8 +1492,8 @@ end
 end
 
 
--- module: input
--- ClipperHub / input
+ 
+ 
 MODULES.input = function(ctx)
 local function click(...) return ctx.click(...) end
 local function clickAt(...) return ctx.clickAt(...) end
@@ -1524,7 +1524,7 @@ local function pointerClick(down,up)
         down()
         if pointer==owned and ctx.state.alive then task.wait(0.05) end
     end)
-    -- Also release on a partial API failure, STOP or unload inside down/wait.
+     
     local released,reason=true,nil
     if pointer==owned then released,reason=ctx.releasePointer() end
     if not ok then error(err,0) end
@@ -1535,8 +1535,8 @@ local function mouseCapabilityDenied(err)
     return text:find('SendMouseButtonEvent',1,true) and text:find('lacking capability RobloxScript',1,true)
 end
 local function executorMouse()
-    -- Optional existing executor APIs only. Never change thread identity or
-    -- capabilities, and never infer support merely from an executor's name.
+     
+     
     local ok,moveMouse,pressMouse,releaseMouse,active=pcall(function()
         local env=ctx.env or {}
         return env.mousemoveabs or mousemoveabs,env.mouse1press or mouse1press,
@@ -1564,8 +1564,8 @@ function ctx.clickAt(x, y, allowed, beforePress,allowExecutorMouse)
         local ok,err=pcall(function() vim:SendMouseButtonEvent(x, y, 0, true, game, 0) end)
         if ok then return end
         if not mouseCapabilityDenied(err) then error(err,0) end
-        -- This specific engine rejection delivered no down. Do not send an
-        -- equally forbidden up or leave a fictitious held pointer behind.
+         
+         
         rejected=true
         if not allowExecutorMouse then error(err,0) end
         local backend=executorMouse()
@@ -1581,8 +1581,8 @@ function ctx.clickAt(x, y, allowed, beforePress,allowExecutorMouse)
         if rejected then return end
         local ok,valid=pcall(function() return not allowed or allowed() end)
         if not ok or not valid then
-            -- Button clicks usually commit on release. Still pair the input,
-            -- but release away from the pressed target after STOP/stale state.
+             
+             
             cancelled=ok and 'Pointer action cancelled before release' or valid
             if executor then
                 assert(executor.move(0,0)~=false,'Executor cancel position unavailable')
@@ -1634,8 +1634,8 @@ end
 function ctx.cinemaPointerAvailable()
     if not ctx.state.alive or pointer then return false end
     local uis=ctx.services.UIS
-    -- Roblox Instances throw when an unknown member is read, even inside a
-    -- type(obj.Member) check. Keep optional API lookup AND call protected.
+     
+     
     local ok,box=pcall(function() return uis:GetFocusedTextBox() end)
     if ok and box then return false,"textbox focused" end
     local leftReleased
@@ -1644,16 +1644,16 @@ function ctx.cinemaPointerAvailable()
         if checked and held then return false,"mouse button held" end
         if button==Enum.UserInputType.MouseButton1 and checked and held==false then leftReleased=true end
     end
-    -- UserInputService has no GetTouches method. Track actual touch lifetimes
-    -- through its existing input events, including processed UI touches.
+     
+     
     for touch in pairs(touches) do if ended(touch) then touches[touch]=nil end end
     if next(touches) then return false,"touch held" end
     for _,drag in pairs({ctx.view.dragState,ctx.view.launcherDrag}) do
         if drag.active then
             local checked,kind=pcall(function() return drag.input and drag.input.UserInputType end)
-            -- InputEnded can arrive through a different executor wrapper, or
-            -- while unfocused. Keep a real held drag protected, but do not let
-            -- the stale UI latch block every future meter/Continue forever.
+             
+             
+             
             if ended(drag.input) or (leftReleased and checked and kind==Enum.UserInputType.MouseButton1) then
                 drag.active,drag.input=false,nil
             else return false,"menu drag active" end
@@ -1662,7 +1662,7 @@ function ctx.cinemaPointerAvailable()
     return true
 end
 
--- Observe delivery only; this is a normal event subscription, not an input hook.
+ 
 table.insert(ctx.connections, ctx.services.UIS.InputBegan:Connect(function(key, processed)
     if key.UserInputType==Enum.UserInputType.Touch then touches[key]=true end
     local pending = ctx.state.lastCinemaInput
@@ -1683,8 +1683,8 @@ if focusOK and focusLost then
         end
     end))
 end
--- The game's InputActions Confirm signal dispatches its own live meter/reveal
--- callbacks. It does not move/click the OS pointer or activate Hub buttons.
+ 
+ 
 local nativeInput
 function ctx.prepareNativeThrow()
     if nativeInput then return nativeInput end
@@ -1714,9 +1714,9 @@ function ctx.confirmNativeThrow(kind)
             'Background throw input cancelled: throw changed')
         assert(input.state.Busy=='Throw' and sequence and ctx.pg:FindFirstChild('ThrowSequence')==sequence,
             'Background throw input paused: native throw is not active')
-        -- CompleteSeen remains as evidence AFTER a returned session. Only an
-        -- active session owns that evidence; the next meter precedes Resolve,
-        -- which is the native boundary that resets it for the new serial.
+         
+         
+         
         assert(not ctx.state.nativeCompletePending
             and not (ctx.state.nativeCinemaActive and ctx.state.nativeCompleteSeen),
             'Background throw input paused: native completion is already running')
@@ -1737,8 +1737,8 @@ function ctx.confirmNativeThrow(kind)
     local action=input.api.GetAction('Confirm')
     assert(action and action:IsA('InputAction'),'Background throw input unavailable: native Confirm is not ready')
     local signal=action.Pressed
-    -- Optional executor/module calls can yield or run callbacks. Recheck the
-    -- same live phase and actual meter immediately before dispatching once.
+     
+     
     validate()
     ctx.state.backgroundInputBusy=true
     if ctx.snapshot then pcall(ctx.snapshot,'INPUT_DISPATCH',{kind=kind}) end
@@ -1811,7 +1811,7 @@ function ctx.clearTapPoint(preferredX,preferredY)
     end
     return nil,blocked
 end
--- Resolve the existing handler without showing the panel or guessing remote arguments.
+ 
 function ctx.buttonSignal(obj)
     if not (obj and obj:IsA("GuiButton")) then return nil, "Equip Best button not initialized" end
     if type(getconnections) ~= "function" or type(firesignal) ~= "function" then
@@ -1837,7 +1837,7 @@ end
 function ctx.click(obj)
 
     assert(obj and obj:IsA("GuiButton") and visible(obj), "Button unavailable or hidden")
-    -- Prefer the signal that actually has listeners; do not dispatch both.
+     
     if type(getconnections) == "function" and type(firesignal) == "function" then
         for _, name in ipairs({"Activated", "MouseButton1Click"}) do
             local signal = obj[name]
@@ -1849,7 +1849,7 @@ function ctx.click(obj)
             end
         end
     end
-    -- A single Activated dispatch avoids firing the same purchase twice.
+     
     local pos, size = obj.AbsolutePosition, obj.AbsoluteSize
     local inset = game:GetService("GuiService"):GetGuiInset()
     local screen = obj:FindFirstAncestorOfClass("ScreenGui")
@@ -1862,9 +1862,9 @@ function ctx.click(obj)
         firesignal(obj.Activated)
         return
     end
-    -- Never pointer-click under the Hub's own menu/pill: the press would hit
-    -- the Hub (possibly a Hub row) and never reach the game button. Use an
-    -- uncovered part of the button, or report that the menu covers it.
+     
+     
+     
     local function covered(x,y)
         for _,root in ipairs({ctx.view and ctx.view.panel,ctx.view and ctx.view.reopen}) do
             if root and root.Visible then
@@ -1891,8 +1891,8 @@ function ctx.click(obj)
     end
     clickAt(cx+offset.X, cy+offset.Y)
 end
--- Shop actions use real pointer input: Activated listeners can be cosmetic only.
--- Never fall back to firing a second signal for a potentially destructive action.
+ 
+ 
 local function inside(obj,scope)
     while obj do if obj==scope then return true end; obj=obj.Parent end
     return false
@@ -1910,8 +1910,8 @@ local function canvasBounds(obj,left,top,right,bottom,scope)
     if right-left<4 or bottom-top<4 then return nil,"Button is clipped/off canvas" end
     return (left+right)/2,(top+bottom)/2,left,top,right,bottom
 end
--- SurfaceGui coordinates belong to the sign's virtual canvas, not the screen.
--- Project its real part face, then retain both screen-UI and world occlusion checks.
+ 
+ 
 function ctx.worldButtonPoint(obj,pixelX,pixelY)
     local sign=obj:FindFirstAncestorOfClass("SurfaceGui")
     if not sign then return nil,"No supported SurfaceGui canvas" end
@@ -1920,7 +1920,7 @@ function ctx.worldButtonPoint(obj,pixelX,pixelY)
     if not anchor or not anchor:IsA("BasePart") or anchor.CanQuery==false then return nil,"Queryable sign part unavailable" end
     local size=anchor.Size
     local face=sign.Face
-    -- local face centre, screen-right, screen-down, face width/height
+     
     local faces={
         [Enum.NormalId.Front]={0,0,-1,-1,0,0,0,-1,0,size.X,size.Y},
         [Enum.NormalId.Back]={0,0,1,1,0,0,0,-1,0,size.X,size.Y},
@@ -1981,7 +1981,7 @@ function ctx.worldButtonPoint(obj,pixelX,pixelY)
 end
 function ctx.worldButtonOnScreen(obj)
     if obj:FindFirstAncestorOfClass("SurfaceGui") then return ctx.worldButtonPoint(obj)~=nil end
-    -- Do not treat an unsupported 3D canvas as screen pixels.
+     
     if obj:FindFirstAncestorOfClass("BillboardGui") then return false end
     return ctx.onScreen(obj)
 end
@@ -2007,8 +2007,8 @@ function ctx.worldSignApproach(obj,range)
     local half=(math.abs(basis[1])*anchor.Size.X+math.abs(basis[2])*anchor.Size.Y+math.abs(basis[3])*anchor.Size.Z)/2
     local distance=half+5+behind
     if range then
-        -- Fit the approach inside the native prompt's observed sphere, even
-        -- when the normal camera sits far behind the player after a throw.
+         
+         
         local dx,dz=anchor.Position.X-range.position.X,anchor.Position.Z-range.position.Z
         local dy=root.Position.Y-range.position.Y
         local along=dx*normal.X+dz*normal.Z
@@ -2035,9 +2035,9 @@ function ctx.clickWorldButton(obj,allowed,beforeInput,options)
         local available,why=ctx.cinemaPointerAvailable()
         assert(available,why or "Pointer is busy")
         assert(not allowed or allowed(),"World action cancelled")
-        -- SurfaceGui hover/hit testing updates on a native frame. In particular,
-        -- moving away a covering Hub and pressing in that same frame can lose
-        -- the first click. Settle the real pointer before validating the target.
+         
+         
+         
         local vim=game:GetService("VirtualInputManager")
         local prepare=options and options.preparePlot
         local stable,checks=0,prepare and 12 or 1
@@ -2065,8 +2065,8 @@ function ctx.clickWorldButton(obj,allowed,beforeInput,options)
                 overlap=true; panel.Visible=false; stable=0
             end
         end
-        -- GetGuiObjectsAtPosition can return virtual-canvas hits for world GUIs.
-        -- Only ScreenGui controls can occlude the projected pixel in this pass.
+         
+         
         for _,hit in ipairs(ctx.pg:GetGuiObjectsAtPosition(gx,gy)) do
             if hit:FindFirstAncestorOfClass("ScreenGui") and visible(hit) and (hit:IsA("GuiButton") or hit.Active) then
                 error("World button covered by screen control: "..hit:GetFullName())
@@ -2100,7 +2100,7 @@ function ctx.clickWorldButton(obj,allowed,beforeInput,options)
         local hit=workspace:Raycast(origin,Vector3.new(delta.X*1.001,delta.Y*1.001,delta.Z*1.001),params)
         assert(hit and hit.Instance==point.anchor and (hit.Position-point.world).Magnitude<0.2,"Sign is obstructed in the world")
         assert(not allowed or allowed(),"World action cancelled")
-        -- Guards may yield; re-project rather than sending a stale camera pixel.
+         
         local fresh,why=ctx.worldButtonPoint(obj)
         assert(fresh and math.abs(fresh.x-point.x)<1 and math.abs(fresh.y-point.y)<1,why or "Sign/camera moved before input")
         available,reason=ctx.cinemaPointerAvailable()
@@ -2109,9 +2109,9 @@ function ctx.clickWorldButton(obj,allowed,beforeInput,options)
         clickAt(point.x,point.y,function()
             if workspace.CurrentCamera~=camera or (allowed and not allowed()) then return false end
             if options and options.preparePlot then
-                -- Native hover/down animations can shift the button centre.
-                -- Validate the actual held pixel against its current clipped
-                -- face instead of cancelling a valid release for a 1px shift.
+                 
+                 
+                 
                 local latest=ctx.worldButtonPoint(obj,point.x,point.y)
                 if not latest or latest.anchor~=point.anchor or latest.scope~=point.scope or latest.face~=point.face then return false end
                 local delta=latest.world-camera.CFrame.Position
@@ -2173,8 +2173,8 @@ function ctx.clickScreenButton(obj, allowed, beforeInput, options)
     end
     local function choose()
         local left,top,right,bottom=bounds()
-        -- Prefer an exposed interior point. A partly covered confirmation
-        -- should not require flashing the whole Hub just to use its centre.
+         
+         
         for _,uv in ipairs({{0.5,0.5},{0.75,0.5},{0.25,0.5},{0.5,0.75},{0.5,0.25},
             {0.75,0.75},{0.25,0.75},{0.75,0.25},{0.25,0.25}}) do
             local gx,gy=math.floor(left+(right-left)*uv[1]),math.floor(top+(bottom-top)*uv[2])
@@ -2195,7 +2195,7 @@ function ctx.clickScreenButton(obj, allowed, beforeInput, options)
         local overlap=wasVisible and pp.X<right and pp.X+ps.X>left and pp.Y<bottom and pp.Y+ps.Y>top
         if not gx and overlap then
             panel.Visible=false; hidden=true
-            -- Let native hit-test/layout see the temporary visibility change.
+             
             task.wait(0.05)
             gx,gy=choose()
         end
@@ -2232,8 +2232,8 @@ end
 end
 
 
--- module: training
--- ClipperHub / training
+ 
+ 
 MODULES.training = function(ctx)
 local cfg = ctx.cfg
 local function click(...) return ctx.click(...) end
@@ -2249,10 +2249,10 @@ local function ui(...) return ctx.ui(...) end
 local function visible(...) return ctx.visible(...) end
 local function waitFor(...) return ctx.waitFor(...) end
 
--- Game update (scan 2026-11-21): STOP moved to the mobile-style
--- PlayerGui.TrainingGui.Holder.StopButton; TrainingSequence.Button is gone.
--- Source-confirmed public TrainingController API: IsRunning(), Stop(a1)
--- (sets the same stop flag as STOP's Activated), GetStopButton().
+ 
+ 
+ 
+ 
 local apiModule,apiCache
 local function trainingApi()
     local ok,api=pcall(function()
@@ -2286,7 +2286,7 @@ local function stopButton()
         local ok,found=pcall(function() return gui:FindFirstChild('StopButton',true) end)
         if ok and isButton(found) then return found end
     end
-    button=ui("TrainingSequence.Button") -- pre-update layout
+    button=ui("TrainingSequence.Button")  
     if isButton(button) then return button end
     return nil
 end
@@ -2320,13 +2320,13 @@ function ctx.stopTraining()
             if button and visible(button) then pcall(click,button) end
         end
         waitFor(function() return not training() end, 6)
-        -- UI can disappear before the training animation releases the character.
+         
         pause(os.clock()+0.8)
         waitFor(function() return not rootPart().Anchored end, 5)
     end
 end
--- X2 is pressed in the background only: fire the bonus button's own
--- Activated handler (source: Activated -> claim). Never a screen click.
+ 
+ 
 local lastTap,lastWarn=-math.huge,-math.huge
 local function fireBonus(bonus)
     if type(firesignal)~='function' then return false,'firesignal unavailable on this executor' end
@@ -2382,8 +2382,8 @@ function ctx.doTrain(seconds)
     if turn then turn.trainDeadline=deadline end
     while ctx.actionActive("Train") and os.clock() < deadline do
         if ctx.dreamlandPriorityReady and ctx.dreamlandPriorityReady() then break end
-        -- AIO shops between full cycles. Standalone endless training may yield
-        -- a safe boundary so an enabled shop can eventually be serviced.
+         
+         
         if not cfg.AllInOne and ctx.dreamlandShopReady and ctx.dreamlandShopReady() then break end
         if ctx.serviceSell then ctx.serviceSell() end
         if ctx.servicePurchases then ctx.servicePurchases() end
@@ -2398,8 +2398,8 @@ end
 end
 
 
--- module: plots
--- Shared plot identity. Numeric plot names are slots, never player identity.
+ 
+ 
 MODULES.plots = function(ctx)
 local ownerKeys={"OwnerUserId","OwnerId","Owner","PlayerUserId"}
 local function playerId(value,players)
@@ -2421,7 +2421,7 @@ local function playerId(value,players)
 end
 local function tagGui(tag)
     if tag:IsA("BillboardGui") or tag:IsA("SurfaceGui") then return tag end
-    -- Exact Copy Path supplied by user: Plots.<slot>.OwnerTag.OwnerTag.Name.
+     
     local nested=tag:FindFirstChild("OwnerTag")
     if nested then return nested end
     if tag:IsA("ObjectValue") then
@@ -2434,7 +2434,7 @@ local function nameLabel(tag)
     local label=gui and gui:FindFirstChild("Name")
     return label and (label:IsA("TextLabel") or label:IsA("TextButton")) and label or nil
 end
--- Watch the nested or referenced GUI label, including replacement/renaming.
+ 
 function ctx.watchPlotTag(tag,changed)
     local connections,guiConnections={},{}
     local childConnections,tagChildConnections={},{}
@@ -2543,8 +2543,8 @@ end
 end
 
 
--- module: cinema
--- ClipperHub / cinema
+ 
+ 
 MODULES.cinema = function(ctx)
 local pg = ctx.pg
 local connections = ctx.connections
@@ -2558,9 +2558,9 @@ local function visible(...) return ctx.visible(...) end
 local function textAlpha(obj)
     return ctx.cinemaTextTransparency and ctx.cinemaTextTransparency(obj) or obj.TextTransparency
 end
--- Keep optional presentation/graphics/storage failures inside their feature.
--- This is the only cinema watcher, so an uncaught tail callback would strand
--- all later camera sessions even though the game has already returned home.
+ 
+ 
+ 
 local function maintain(method)
     if ctx[method] then
         local ok,err=pcall(ctx[method])
@@ -2572,7 +2572,7 @@ local function inSequence(obj)
     return host and host.Name=="ThrowSequence" and host.Parent==pg
 end
 
--- Index matching text once; update it from events instead of rescanning PlayerGui.
+ 
 local promptCandidates, textConnections = {}, {}
 function ctx.promptKind(text)
     text = text:gsub("<[^>]*>", ""):lower():gsub("%s+", " ")
@@ -2590,8 +2590,8 @@ end
 for _, obj in ipairs(pg:GetDescendants()) do indexText(obj) end
 ctx.state.cinemaContinueSerial = 0
 function ctx.cinemaPrompt()
-    -- The probe shows this label is destroyed/recreated between Skip and Continue.
-    -- Resolve the known path directly too, without depending solely on event order.
+     
+     
     local direct = ui("ThrowSequence.Text")
     if direct and (direct:IsA("TextLabel") or direct:IsA("TextButton")) then
         local kind = promptKind(direct.Text)
@@ -2611,8 +2611,8 @@ table.insert(connections, pg.DescendantRemoving:Connect(function(obj)
     promptCandidates[obj] = nil
     if textConnections[obj] then textConnections[obj]:Disconnect(); textConnections[obj] = nil end
 end))
--- Latch actual cinema entry for this throw. HUD may still be present briefly
--- after the +20 tap; elapsed time alone must never finish a fresh throw.
+ 
+ 
 local function observeCinema(prompt)
     local hud = ui("HUD.RightSideButtons.AnimalsButton")
     local hudVisible = visible(hud)
@@ -2624,8 +2624,8 @@ local function observeCinema(prompt)
     end
     return hudVisible, meterVisible
 end
--- One independent watcher owns native confirmations while another step waits.
--- Respect START/STOP, but do not require Throw or any particular cycle stage.
+ 
+ 
 task.spawn(function()
     local lastObj, lastKind, lastTap = nil, nil, 0
     local promptSeenAt,gapTaps,observedSerial=nil,0,nil
@@ -2634,8 +2634,8 @@ task.spawn(function()
         for _,method in ipairs({"updateCinemaSpeed","updateNativeCinema"}) do
             maintain(method)
         end
-        -- Passive pet receipts also work with START stopped and manual throws.
-        -- Observe before the automation can tap Skip/Continue on this iteration.
+         
+         
         maintain('observePetReceipt')
         ctx.state.cinemaWatcherStage='input'
         if ctx.state.running or ctx.state.throwDraining or (ctx.state.nativeCinemaActive and ctx.state.nativeCinemaManual
@@ -2649,8 +2649,8 @@ task.spawn(function()
                     lastObj,lastKind=nil,nil
                 end
                 if not ctx.state.cinemaPending and not ctx.state.nativeCinemaActive then promptSeenAt,gapTaps=nil,0 end
-                -- Complete is already executing the native return/cleanup. A
-                -- stale prompt or hidden HUD during this phase must not click.
+                 
+                 
                 if ctx.state.nativeCompletePending or (ctx.state.nativeCinemaActive
                     and (ctx.state.nativeCompleteSeen or ctx.state.nativeReplyReturned==true
                         or ctx.state.nativeInputStoppedSerial==ctx.state.nativeCinemaSerial)) then return end
@@ -2664,21 +2664,21 @@ task.spawn(function()
                 end
                 local hudVisible,meterVisible = observeCinema(obj)
                 if obj then promptSeenAt,gapTaps=os.clock(),0 end
-                -- Retry only a short, observed inter-prompt gap. Hidden/missing
-                -- HUD alone is not permission to keep clicking an empty screen.
+                 
+                 
                 local transition = fast and not obj and (ctx.state.cinemaPending or ctx.state.nativeCinemaActive) and not ctx.state.nativeCompletePending
                     and promptSeenAt and os.clock()-promptSeenAt<=6 and gapTaps<4
                     and ctx.ui("HUD.RightSideButtons.AnimalsButton") and not meterVisible and not hudVisible
                 if hudVisible then promptSeenAt,gapTaps=nil,0 end
                 if transition then kind = "transition" end
-                -- Normal cinema stays visible at native speed. Automation may
-                -- continue after the reveal, but never skips its presentation.
+                 
+                 
                 if not fast and kind~="continue" then return end
                 local ready = os.clock()-lastTap >= 0.75
                     or (obj and (obj ~= lastObj or kind ~= lastKind))
                 if (obj or transition) and ready and ctx.cinemaPointerAvailable() then
                     if not ctx.state.nativeCinemaManual then ctx.state.cinemaPending = true end
-                    -- Set the retry deadline even if the selected input API fails.
+                     
                     lastObj, lastKind, lastTap = obj, kind, os.clock()
                     local clicked, clickError = pcall(ctx.confirmNativeThrow,'cinema')
                     if not clicked then
@@ -2722,8 +2722,8 @@ function ctx.finishThrowCinema()
         and initialMeter~=nil and visible(initialMeter) and not ctx.state.cinemaObserved
     local rejectedAt
     while ctx.state.alive and (ctx.state.running or ctx.state.throwDraining) do
-        -- Reconcile the already-running native session from the serialized
-        -- waiter too. No new task/input and no release before real return guards.
+         
+         
         if ctx.updateNativeCinema then ctx.updateNativeCinema() end
         local prompt = cinemaPrompt()
         local hudVisible, meterVisible = observeCinema(prompt)
@@ -2734,10 +2734,10 @@ function ctx.finishThrowCinema()
             elseif ctx.state.throwCommitted and ctx.player.Character==initialCharacter
                 and initialRoot and initialRoot.Parent and initialRoot.Anchored==initialAnchored
                 and ui('ThrowSequence.Meter.Bar')==initialMeter then
-                -- Source-confirmed aiming can already be anchored/HUD-hidden.
-                -- Only an unchanged live aiming meter, with NO native entry,
-                -- is retryable rejection evidence. This never counts a throw
-                -- or cuts short an observed/pending native server sequence.
+                 
+                 
+                 
+                 
                 rejectedAt=rejectedAt or os.clock()
                 if os.clock()-rejectedAt>=3 then
                     ctx.state.cinemaPending=false; ctx.state.cinemaInterrupted=false
@@ -2750,19 +2750,19 @@ function ctx.finishThrowCinema()
                 end
             else rejectedAt=nil end
         end
-        -- STOP can leave a pending cinema that the player finishes manually.
-        -- There will be no automatic Continue serial for that manual action.
+         
+         
         local interrupted = ctx.state.cinemaInterrupted
-        -- A Continue label/input can be missed even though the game has already
-        -- returned. Observed cinema -> stable gameplay is also completion
-        -- waiting only for our own click serial otherwise holds the view forever.
+         
+         
+         
         local hudRecovery = ctx.state.cinemaContinueSerial == 0 and not interrupted
         if not ctx.state.nativeCompletePending and not ctx.state.nativeCinemaActive
             and not prompt and (ctx.state.cinemaContinueSerial > 0 or interrupted or ctx.state.cinemaObserved)
             and hudVisible and not meterVisible then
             returnedAt = returnedAt or (ctx.state.nativeViewCompleted and ctx.state.nativeGameplayReadyAt) or os.clock()
-            -- Fast windows only after a verified native reply/return (test_v1);
-            -- HUD-only recovery keeps the conservative flash guard.
+             
+             
             local fastReturn=ctx.state.nativeViewCompleted and ctx.state.nativeReturnVerified==true
             if os.clock()-returnedAt >= (fastReturn and (hudRecovery and 0.15 or 0.1) or (hudRecovery and 1.2 or 0.8)) then
                 if ctx.state.nativeThrowFailed then
@@ -2771,10 +2771,10 @@ function ctx.finishThrowCinema()
                     if ctx.completeCommittedThrow then ctx.completeCommittedThrow() end
                     error("Game rejected the throw; preserving the unfinished batch",0)
                 end
-                -- An unrelated enabled feature can discover a manual cinema or
-                -- resume an interrupted one after emergency STOP. Observing its
-                -- return is not ownership of the original +20 input. Only the
-                -- still-committed automatic throw advances farm/equip counters.
+                 
+                 
+                 
+                 
                 local owned=ctx.state.throwCommitted==true
                 if owned then
                     ctx.state.completedThrows = ctx.state.completedThrows+1
@@ -2807,20 +2807,20 @@ end)
 end
 
 
--- module: cinema_view
--- Keep rendering the live game world instead of the cinematic camera.
+ 
+ 
 MODULES.cinema_view = function(ctx)
 local RunService = ctx.services.RunService
 local prepared, session, failed, normalFov, loopOffset
 local nativeCharacter, nativeObserved, nativeReturnedAt
 local binding = "ClipperHubThrowView"
--- Aiming masks are drawing-only. They must never arm/commit a throw or make
--- the action worker believe the native cinema has started.
+ 
+ 
 local aimObserved=false
 local aimNodes,aimConnections={},{}
 local aimNextRetry=0
--- Visually transparent, but distinct from 1 so the game's final fade-to-1
--- still fires a property event and can be restored accurately afterwards.
+ 
+ 
 local hiddenAlpha = 0.999999
 function ctx.throwSpeedEnabled()
     if ctx.dreamlandForeignEvent and ctx.dreamlandForeignEvent() then return false end
@@ -2851,9 +2851,9 @@ function ctx.captureThrowView(atMeter)
     if session and session.bound then
         local view=session.view
         if atMeter and not ctx.state.nativeCinemaActive and not view.fixed and view.part.Parent then
-            -- The pre-entry mask follows the approach. Freeze its computed
-            -- normal pose at the meter before native code can pivot to plot.
-            -- Never recapture the game's cinematic camera or rebuild masks.
+             
+             
+             
             local position=view.part.Position
             local delta=position-view.position
             view.cf=view.cf+delta
@@ -2875,19 +2875,19 @@ function ctx.captureThrowView(atMeter)
     normalFov=normalFov or 70
     if not atMeter then normalFov = camera.CameraType ~= Enum.CameraType.Scriptable and fov or 70 end
     local toRoot=Vector3.new()-part.Position
-    -- Loop regression: right after a fast native return the game has already
-    -- pivoted the root to the plot while the camera can still show the old
-    -- throw-line pose. Translating that stale pose with the root pushed the
-    -- 2nd+ throw camera into the terrain. Within a batch (recent native return)
-    -- reuse the previous throw's root-relative camera so every throw matches.
+     
+     
+     
+     
+     
     local recent=not atMeter and loopOffset and ctx.state.lastNativeReturnedAt
         and os.clock()-ctx.state.lastNativeReturnedAt<10
     local far=cf and (cf.Position-part.Position).Magnitude>60
     if recent then
         cf,focus,fov=loopOffset.cf+part.Position,loopOffset.focus and loopOffset.focus+part.Position,loopOffset.fov
     elseif (camera.CameraType == Enum.CameraType.Scriptable and not atMeter) or not cf or far then
-        -- START may be pressed with the meter/cinema already open. Use an
-        -- ordinary view of the actual character rather than a cinematic pose.
+         
+         
         cf = CFrame.new(part.Position+Vector3.new(0,7,14),part.Position+Vector3.new(0,2,0))
         focus,fov = CFrame.new(part.Position),70
     end
@@ -2895,16 +2895,16 @@ function ctx.captureThrowView(atMeter)
     prepared = {cf=cf,focus=focus,fov=fov or 70,position=part.Position,part=part,fixed=atMeter==true}
 end
 local function restoreGui(s)
-    -- Remove our drawing-only masks. Native image/frame alpha was never replaced,
-    -- so a game tween cannot sample our hidden alpha as its next starting value.
+     
+     
     for _,mask in ipairs(s.ownedMasks) do pcall(function() mask:Destroy() end) end
     s.ownedMasks={}
     for obj,properties in pairs(s.guis) do
         for property,record in pairs(properties) do
             if record.connection then record.connection:Disconnect() end
             if obj.Parent then pcall(function()
-                -- Deferred signals may not have recorded the game's final fade yet.
-                -- Never replace a fresh endpoint (e.g. alpha=1) with an older opaque value.
+                 
+                 
                 local current=obj[property]
                 if not same(current,record.forced) then record.wanted=current end
                 obj[property] = record.wanted
@@ -2931,7 +2931,7 @@ function ctx.releaseCinemaView(completed)
                 camera.CameraType = Enum.CameraType.Custom
                 if humanoid then camera.CameraSubject = humanoid end
                 camera.FieldOfView = s.normalFov or s.view.fov
-                -- Resume the most recent normal game camera, never the old pet shot.
+                 
                 if saved.returnCf then camera.CFrame=saved.returnCf end
                 if saved.returnFocus then camera.Focus=saved.returnFocus end
             else
@@ -2998,7 +2998,7 @@ local function maskDrawing(obj)
     local s=session
     local gradient=obj:FindFirstChildOfClass("UIGradient")
     if gradient then
-        -- Keep the native gradient itself and all its other appearance settings.
+         
         maskProperties(gradient,{Transparency=NumberSequence.new(1),Enabled=true})
     else
         local mask=Instance.new("UIGradient")
@@ -3012,8 +3012,8 @@ end
 local function hide(obj)
     local s = session
     if not s or s.guis[obj] then return end
-    -- Do not write ImageTransparency/BackgroundTransparency on supported native
-    -- objects: ScreenFX can sample those animated values to build later tweens.
+     
+     
     local node,scope = obj,false
     while node and node ~= ctx.pg do
         local parent = node.Parent
@@ -3034,8 +3034,8 @@ local function hide(obj)
         return
     end
     if obj:IsA("UIStroke") then maskProperties(obj,{Enabled=false}); return end
-    -- UIGradient does not support TextBox/ScrollingFrame/CanvasGroup. Retain the
-    -- bounded fallback for those objects, never their Visible/Enabled flags.
+     
+     
     local properties = {}
     if obj:IsA("GuiObject") then table.insert(properties,"BackgroundTransparency") end
     if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
@@ -3054,7 +3054,7 @@ local function maskEffect(obj)
     local targets
     if obj:IsA("BlurEffect") or obj:IsA("BloomEffect") or obj:IsA("SunRaysEffect")
         or obj:IsA("DepthOfFieldEffect") or obj:IsA("ColorCorrectionEffect") then
-        -- Disable drawing only. Leave game-owned animated intensities untouched.
+         
         targets={Enabled=false}
     end
     if targets then maskProperties(obj,targets) end
@@ -3118,14 +3118,14 @@ local function draw(s)
     local camera = workspace.CurrentCamera
     if not camera then return end
     local saved=s.cameras[camera] or watchCamera(s,camera)
-    -- The ordinary game camera resumes after the controller's natural cleanup.
-    -- Capture its computed pose before our final render override, without scans.
+     
+     
     if camera.CameraType==Enum.CameraType.Custom then
         saved.returnCf,saved.returnFocus=camera.CFrame,camera.Focus
         if saved.forcedKind and not s.view.part.Anchored then saved.wantedKind=Enum.CameraType.Custom end
         if ctx.state.nativeReplyReturned==true and not s.view.part.Anchored then saved.normalAfterReply=true end
     end
-    -- Constant camera math only: no scans, logging, cloning or I/O per frame.
+     
     applyCamera(s,camera,saved)
 end
 function ctx.beginThrowApproachView()
@@ -3158,8 +3158,8 @@ function ctx.updateCinemaView()
         watchEffects(workspace.CurrentCamera)
         watchThrowFolder(session)
         if not controlCamera or session.bound then return end
-        -- Promote at the real input boundary, rebuilding drawing masks in the
-        -- same non-yielding call without touching native values/visibility.
+         
+         
         ctx.releaseCinemaView(false)
     end
     if failed then return end
@@ -3172,7 +3172,7 @@ function ctx.updateCinemaView()
     local ok,err = pcall(function()
         watchEffects(ctx.services.Lighting)
         watchEffects(workspace.CurrentCamera)
-        -- Screen effects must never lose coverage to a large native meter tree.
+         
         for _,name in ipairs({"ScreenFX","ThrowSequence","LuckyCatch"}) do
             local gui = ctx.pg:FindFirstChild(name)
             if gui then indexRoot(gui) end
@@ -3202,9 +3202,9 @@ function ctx.updateCinemaView()
     ctx.state.throwAimHidden = aiming or nil
     ctx.state.cinemaViewActive = controlCamera
 end
--- Installed by the existing passive observer, not by a new task/render loop.
--- Listen only to the three known meter ancestors. The existing cinema watcher
--- repairs late/replaced paths; normal visibility changes mask synchronously.
+ 
+ 
+ 
 local function updateAimView()
     local nodes={ctx.ui("ThrowSequence"),ctx.ui("ThrowSequence.Meter"),ctx.ui("ThrowSequence.Meter.Bar")}
     local changed=false
@@ -3255,7 +3255,7 @@ function ctx.beginNativeCinema()
     if not part or not part.Parent then return end
     if ctx.state.throwSpeedMode==nil and ctx.updateCinemaSpeed then pcall(ctx.updateCinemaSpeed) end
     if ctx.state.throwSpeedMode==nil then ctx.state.throwSpeedMode=not ctx.cfg or ctx.cfg.X2ThrowSpeed~=false end
-    -- Poll/input observation captures the exact meter pose before native Resolve.
+     
     if not prepared or not prepared.fixed then ctx.captureThrowView(true) end
     nativeCharacter=ctx.player.Character
     nativeObserved,nativeReturnedAt=false,nil
@@ -3265,13 +3265,13 @@ function ctx.beginNativeCinema()
     ctx.state.nativeGameplayReadyAt=nil
     ctx.state.nativeCinemaActive=true
     ctx.state.throwViewArmed=false
-    -- We already forced Scriptable before the game's own Take call, so its
-    -- identical write may emit no signal. Require a NEW Custom write on return.
+     
+     
     if session then
         for _,saved in pairs(session.cameras) do saved.wantedKind=Enum.CameraType.Scriptable; saved.normalAfterReply=false end
     end
-    -- A game/manual meter click can start a native throw while our +20 loop
-    -- is still waiting. Only our committed input belongs to the AIO batch.
+     
+     
     ctx.state.nativeCinemaManual=ctx.state.throwCommitted~=true
     ctx.state.nativeReplyReturned=nil
     ctx.updateCinemaView()
@@ -3302,10 +3302,10 @@ function ctx.updateNativeCinema()
     local prompt=ctx.cinemaPrompt()
     local camera=workspace.CurrentCamera
     local cameraRecord=session and session.cameras[camera]
-    -- The drawing guard is optional; its absence must not turn a HUD flash
-    -- into completion while the actual game still owns a Scriptable camera.
-    -- When an executor cannot observe Invoke, require the same fresh normal
-    -- camera evidence (beginNativeCinema reset wantedKind to Scriptable).
+     
+     
+     
+     
     local cameraReady
     if session then
         cameraReady=cameraRecord and (ctx.state.nativeReplyReturned==true
@@ -3317,8 +3317,8 @@ function ctx.updateNativeCinema()
     if nativeObserved and cameraReady and hudVisible and not meterVisible and not prompt and not part.Anchored
         and not ctx.state.nativeCompletePending and ctx.state.nativeReplyReturned~=false then
         nativeReturnedAt=nativeReturnedAt or os.clock()
-        -- test_v1 (Real,133 throws): 0.15s is enough once the actual Complete reply
-        -- was observed. Without that evidence (no Invoke observer) keep 1.2s.
+         
+         
         local verified=ctx.state.nativeReplyReturned==true
         if os.clock()-nativeReturnedAt>=(verified and 0.15 or 1.2) then
             ctx.state.nativeReturnVerified=verified
@@ -3335,10 +3335,10 @@ function ctx.updateNativeCinema()
             nativeReturnedAt=nil; prepared=nil
             ctx.releaseCinemaView(true)
             ctx.state.throwSpeedMode=nil
-            -- End can remove the worker's commitment while the native game
-            -- finishes independently. Its proven return must also release old
-            -- pending flags; otherwise all-OFF logging/config stays deferred
-            -- forever. Passive reward observation retains its real baseline.
+             
+             
+             
+             
             if not ctx.state.throwCommitted and not ctx.state.running then
                 ctx.state.cinemaPending=false; ctx.state.cinemaInterrupted=false
                 ctx.state.cinemaObserved=false; ctx.state.cinemaContinueSerial=0
@@ -3404,10 +3404,10 @@ end)
 end
 
 
--- module: cinema_speed
--- Optional verified client timings; native observation remains independent of presentation.
+ 
+ 
 MODULES.cinema_speed = function(ctx)
--- Scoped replacements of two verified client library entry points, not engine hooks.
+ 
 local makeFlight = function(ctx)
     local pg,player=ctx.pg,ctx.player
     local scripts=player:FindFirstChild("PlayerScripts")
@@ -3439,9 +3439,9 @@ local makeFlight = function(ctx)
     local changes={}
     local tracks,trackCount={},0
     local function pruneTracks()
-        -- A 64-entry safety bound is for concurrent playing tracks, not for
-        -- the lifetime number of throws. Finished/destroyed tracks must leave
-        -- ownership or acceleration silently stops on long-running sessions.
+         
+         
+         
         for track,c in pairs(tracks) do
             local ok,playing=pcall(function() return track.IsPlaying end)
             if not ok or not playing then
@@ -3460,7 +3460,7 @@ local makeFlight = function(ctx)
     end
     arcWrapper=function(a,b,duration,...)
         if not active or not ctx.enabled() then return createArc(a,b,duration,...) end
-        -- Capture at the actual entry point; a helper would change the stack level.
+         
         local caller
         if type(info)=="function" then caller=info(2,"f")
         else local details=getinfo(2,"f"); caller=details and details.func end
@@ -3492,7 +3492,7 @@ local makeFlight = function(ctx)
                 if not track.IsPlaying then return end
                 local original=track.Speed
                 if type(original)~="number" or original~=original or original<=0 then return end
-                -- Play the existing track faster; never seek, stop, fabricate markers or alter other animations.
+                 
                 if not tracks[track] then
                     tracks[track]={original=original,applied=1000}
                     trackCount=trackCount+1
@@ -3508,7 +3508,7 @@ local makeFlight = function(ctx)
     end
     local function install()
         assert(not installed,"V2 extension already installed")
-        -- Record ownership before assignment so partial/read-only failure can roll back.
+         
         changes[1]={target=projectile,key="CreateArc",original=createArc,wrapper=arcWrapper}
         changes[2]={target=animation,key="Play",original=play,wrapper=playWrapper}
         for _,c in ipairs(changes) do
@@ -3587,7 +3587,7 @@ end
 local function setTimings(enabled)
     if timingsActive==enabled then return end
     if enabled then
-        -- Validate the whole set before changing any field. Preserve newer owners.
+         
         for _,c in ipairs(changes) do assert(c.target[c.key]==c.original,'Throw timings changed externally') end
         for _,c in ipairs(changes) do
             c.applied=true; c.target[c.key]=c.value
@@ -3610,8 +3610,8 @@ function ctx.clearCompletedThrowVignette()
     if retired or not installed or not fast() or not ctx.state.alive or not originalVignette
         or not ready or ctx.state.nativeCompletePending
         or ctx.state.nativeReplyReturned==false or serial<=vignetteClearedSerial then return false end
-    -- Verified ScreenFX source: target=0 cancels the vignette NumberValue tween
-    -- clearing its style disconnects the native Rainbow render subscription.
+     
+     
     originalVignette(0,0)
     if originalVignetteStyle then originalVignetteStyle(nil) end
     local scope=ctx.pg:FindFirstChild('ScreenFX')
@@ -3620,8 +3620,8 @@ function ctx.clearCompletedThrowVignette()
         for i=1,26 do
             local ring=vignette:FindFirstChild('Ring'..i)
             local stroke=ring and ring:IsA('Frame') and ring:FindFirstChildOfClass('UIStroke')
-            -- Snap only the source-confirmed rings before their draw masks are
-            -- released; a zero-duration native tween may apply on the next frame.
+             
+             
             if stroke then stroke.Transparency=1 end
         end
     end
@@ -3679,8 +3679,8 @@ local function setup()
         and type(hudAPI)=='table' and type(hudAPI.SetGameplayVisible)=='function','Unknown cinema presentation API')
     originalRevealRun,originalHud,originalFadeIn=revealAPI.Run,hudAPI.SetGameplayVisible,fx.FadeIn
     local runReveal,setHud,fadeIn=originalRevealRun,originalHud,originalFadeIn
-    -- Cache owned UI metadata in executor setup, not a native game callback
-    -- where Volt may deny access to executor-created Instances.
+     
+     
     local hubName
     pcall(function() local hub=ctx.view.gui; if hub and hub.Parent==ctx.pg then hubName=hub.Name end end)
     revealWrapper=function(options,...)
@@ -3694,10 +3694,10 @@ local function setup()
                 and options.Gui==ctx.pg:FindFirstChild('ThrowSequence') and options.Gui~=nil
                 and typeof(folder)=='Instance' and folder:IsA('Folder') and folder.Parent==workspace
                 and folder.Name=='ThrowSequence_'..ctx.player.Name and type(options.Result)=='table' and options.Result.Ok==true then
-                -- Source163130: Run only constructs/preloads the visual pet,
-                -- POV/Lucky UI and waits for taps. Its returned model is unused
-                -- by ThrowController. The original caller still runs cleanup
-                -- and its own unchanged Throw_Complete request afterwards.
+                 
+                 
+                 
+                 
                 ctx.state.nativeRevealSkippedSerial=ctx.state.nativeCinemaSerial
                 return nil
             end
@@ -3710,12 +3710,12 @@ local function setup()
             if type(info)=='function' then caller=info(2,'f') else local details=getinfo(2,'f'); caller=details and details.func end
             local ok,environment=pcall(getfenv,caller)
             if ok and type(environment)=='table' and environment.script==controller and ctx.pg:FindFirstChild('ThrowSequence') then
-                -- Native keep-list preserves only ALREADY visible HUD roots;
-                -- never force Enabled, fake idle HUD evidence or reopen menus.
+                 
+                 
                 local preserved={HUD=true,StatsGui=true}
-                -- Include the actual enabled inventory/hotbar root regardless
-                -- of its name. This is one shallow native GUI list, not a tree
-                -- scan; protected roots cannot fault the throw callback.
+                 
+                 
+                 
                 for _,gui in ipairs(ctx.pg:GetChildren()) do
                     local readable,name=pcall(function()
                         if gui:IsA('ScreenGui') and gui.Enabled then return gui.Name end
@@ -3751,9 +3751,9 @@ local function setup()
             else local details=getinfo(2,'f'); caller=details and details.func end
             local ok,environment=pcall(getfenv,caller)
             local owner=ok and type(environment)=='table' and environment.script
-            -- RevealSequence lockIn schedules a black0.35 vignette at +0.8s
-            -- PulseVignette also schedules a restore inside ScreenFX. With fast
-            -- timings these run AFTER native Throw_Complete started, undoing0.
+             
+             
+             
             local lateReveal=owner==reveal
             local latePulse=owner==fxModule and ctx.state.nativeCinemaActive
             if lateReveal or latePulse then return setVignette(0,0,color,...) end
@@ -3771,8 +3771,8 @@ local function setup()
             or not ctx.pg:FindFirstChild('ThrowSequence') or not root or not root.Anchored
             or typeof(color)~='Color3' or color.R<0.99 or color.G<0.99 or color.B<0.99
             or type(duration)~='number' or math.abs(duration-0.35)>0.00001 then
-            -- Native black transition immediately before Reveal.Run; shorten
-            -- only that verified ThrowController0.3s fade, preserving its wait.
+             
+             
             if ok and type(environment)=='table' and environment.script==controller and ctx.state.nativeCinemaActive
                 and ctx.pg:FindFirstChild('ThrowSequence') and root and root.Anchored
                 and typeof(color)=='Color3' and color.R==0 and color.G==0 and color.B==0 and duration==0.3 then
@@ -3780,9 +3780,9 @@ local function setup()
             end
             return fadeOut(color,duration,...)
         end
-        -- The fixed-view mask hides the final white drawing until natural
-        -- cleanup. Keep FadeOut's native lifecycle/side effects; substituting
-        -- FadeIn here skipped them entirely and is no longer needed.
+         
+         
+         
         return fadeOut(color,0.01,...)
     end
     invokeWrapper=function(name,...)
@@ -3807,7 +3807,7 @@ local function setup()
             ctx.state.nativeCompleteSeen=true
         end
         local serial=ctx.state.nativeCinemaSerial
-        -- No synthetic request, early camera release, HUD change or completion claim.
+         
         if ctx.snapshot then pcall(ctx.snapshot,name..'_BEGIN') end
         local began=os.clock()
         local values=pack(pcall(invoke,name,...))
@@ -3818,10 +3818,10 @@ local function setup()
             if name=='Throw_Complete' then
                 ctx.state.nativeCompletePending=false
                 ctx.state.nativeReplyReturned=true
-                -- A successful real reply can already have replicated the new
-                -- Tool. Show that verified receipt now instead of waiting for
-                -- the passive inventory debounce/watcher tick. Missing or
-                -- ambiguous data retains the existing replication retry path.
+                 
+                 
+                 
+                 
                 if values[1] and not ctx.state.nativeThrowFailed and fast() and ctx.resolvePetReceipt then
                     local shown,why=pcall(ctx.resolvePetReceipt,false,true)
                     if not shown and ctx.snapshot then pcall(ctx.snapshot,'RECEIPT_ERROR',{reason=why}) end
@@ -3834,7 +3834,7 @@ local function setup()
         if not values[1] then error(values[2],0) end
         return unpackValues(values,2,values.n)
     end
-    -- Recheck after require: an already-started game sequence keeps original timings.
+     
     assert(ctx.state.alive and not ctx.pg:FindFirstChild('ThrowSequence'),'Throw started during setup')
     setTimings(fast())
     extension.Install()
@@ -3854,8 +3854,8 @@ end
 function ctx.updateCinemaSpeed()
     if retired or not ctx.state.alive then return end
     if installed then
-        -- A throw owns its selected mode until its native completion. The same
-        -- existing watcher reconciles a changed preference once idle again.
+         
+         
         if ctx.state.cinemaPending or ctx.state.nativeCinemaActive or ctx.state.throwViewArmed then return end
         local ok,err=pcall(setTimings,fast())
         if not ok then
@@ -3872,7 +3872,7 @@ function ctx.updateCinemaSpeed()
     if not ok then
         restore()
         if ctx.snapshot then pcall(ctx.snapshot,'SPEED_ERROR',{reason=err}) end
-        -- Missing executor/module APIs retain normal game behavior and the existing view guard.
+         
     end
 end
 table.insert(ctx.disposers,function() retired=true; restore() end)
@@ -3880,8 +3880,8 @@ ctx.updateCinemaSpeed()
 end
 
 
--- module: presentation
--- Pet receipt from actual new reward Tools; cinema_view owns the live camera.
+ 
+ 
 MODULES.presentation = function(ctx)
 local baseline, expiresAt, preview
 local receiptReported=false
@@ -3896,9 +3896,9 @@ table.insert(ctx.disposers,function()
     if cleanupPresentation then cleanupPresentation() else gui:Destroy() end
 end)
 gui.Name,gui.ResetOnSpawn,gui.IgnoreGuiInset = "ClipperHub_PetReceipt",false,true
-gui.DisplayOrder = 99999 -- Below the Hub, above normal game UI.
--- Native/manual callbacks can run without access to executor hidden UI hosts.
--- This passive receipt needs only ordinary PlayerGui, not Plugin privileges.
+gui.DisplayOrder = 99999  
+ 
+ 
 gui.Parent = ctx.pg
 local function label(parent,text,x,y,w,h)
     local obj = Instance.new("TextLabel",parent)
@@ -4005,7 +4005,7 @@ local function clearPreview()
 end
 local function cancelAnimations()
     receiptSerial=receiptSerial+1
-    -- Disconnect first: Cancel may synchronously emit Completed(Cancelled).
+     
     for _,connection in ipairs(tweenConnections) do connection:Disconnect() end
     tweenConnections={}
     for _,animation in ipairs(tweens) do animation:Cancel(); animation:Destroy() end
@@ -4050,19 +4050,19 @@ local function revealReceipt(system)
     end
     animate(toast,0.32,Enum.EasingStyle.Quint,Enum.EasingDirection.Out,{Position=restPosition,GroupTransparency=0})
     animate(scale,0.32,Enum.EasingStyle.Quint,Enum.EasingDirection.Out,{Scale=receiptScale})
-    -- Include the exit fade in the five-second display window.
+     
     local holdSeconds=receiptSeconds-exitSeconds
     animate(progress,holdSeconds,Enum.EasingStyle.Linear,Enum.EasingDirection.Out,{Size=UDim2.new(0,0,1,0)},dismissReceipt)
     expiresAt=os.clock()+holdSeconds
 end
 local function petImage(tool)
     clearPreview()
-    -- TextureId is the Tool's actual inventory icon, when supplied by the game.
+     
     if type(tool.TextureId) == "string" and tool.TextureId ~= "" then
         image.Image,image.Visible,fallback.Visible = tool.TextureId,true,false
         return "tool_icon"
     end
-    -- A single bounded pet clone; never clone the map, other pets or game scripts.
+     
     local descendants = tool:GetDescendants()
     if #descendants > 400 then return "model_too_large" end
     local clone
@@ -4112,7 +4112,7 @@ function ctx.showPetReceipt(tool)
     cancelAnimations()
     name.Text = tool.Name ~= "" and tool.Name or tostring(data.AnimalName or "Animal")
     local system = data.Mutation
-    -- Existing runtime logs omit Mutation on unmutated Tools.
+     
     if system == nil or system == "" then system = "Normal" end
     if tostring(system):lower() == "emeral" then system = "Emerald" end
     system=tostring(system)
@@ -4154,7 +4154,7 @@ function ctx.resolvePetReceipt(final,allowStopped)
     for id,obj in pairs(tools()) do
         if not baseline[id] then reward,count = obj,count+1 end
     end
-    -- An ambiguous inventory delta must not be attributed to a particular throw.
+     
     local income=reward and reward:GetAttribute("Income")
     local ready=count==1 and type(income)=="number" and income==income and income>=0 and income<math.huge
     if ready then ctx.showPetReceipt(reward); receiptReported=true
@@ -4171,7 +4171,7 @@ end
 function ctx.stopThrowPresentation()
     if ctx.releaseCinemaView and not ctx.state.nativeCinemaActive then ctx.releaseCinemaView(false) end
     hideReceipt()
-    -- Keep the baseline across STOP: pending cinema can be resumed normally.
+     
 end
 cleanupPresentation=function()
     enabledConnection:Disconnect()
@@ -4180,8 +4180,8 @@ end
 end
 
 
--- module: pet_observer
--- Passive receipt observation. Never sends input or owns the game's camera.
+ 
+ 
 MODULES.pet_observer = function(ctx)
 local session
 if ctx.observeThrowAimView then ctx.observeThrowAimView() end
@@ -4198,7 +4198,7 @@ local function added(tool)
     markChanged()
     if attributes[tool] then return end
     local count=0; for _ in pairs(attributes) do count=count+1 end
-    if count>=8 then return end -- bounded transient watchers, including late AnimalId initialization
+    if count>=8 then return end  
     local list={}
     for _,name in ipairs({"AnimalId","AnimalName","Income","Mutation","Rarity","Weight","SizeMult"}) do
         table.insert(list,tool:GetAttributeChangedSignal(name):Connect(markChanged))
@@ -4248,15 +4248,15 @@ table.insert(ctx.connections,ctx.player.ChildRemoved:Connect(function(obj)
     if containers.bag and containers.bag.host==obj then bind("bag",nil); markChanged() end
 end))
 table.insert(ctx.connections,ctx.player.CharacterAdded:Connect(function(character)
-    if session then close(false) end -- a respawn cannot inherit the previous throw's reward baseline
+    if session then close(false) end  
     bind("character",character); markChanged()
 end))
--- Capture immediately before a manual screen tap as well as the normal meter
--- poll. This covers short-lived meters without hooking or replaying game input.
+ 
+ 
 table.insert(ctx.connections,ctx.services.UIS.InputBegan:Connect(function(input,processed)
-    -- A Hub/game/CoreGui button may consume a click while the meter remains
-    -- visible behind it. That is not evidence that the player threw; passive
-    -- meter polling and the actual native Resolve still capture real throws.
+     
+     
+     
     if not ctx.state.alive or processed then return end
     if input.UserInputType~=Enum.UserInputType.MouseButton1 and input.UserInputType~=Enum.UserInputType.Touch then return end
     if ctx.state.cinemaPending or ctx.cinemaPrompt() or (session and session.cinema) then return end
@@ -4264,8 +4264,8 @@ table.insert(ctx.connections,ctx.services.UIS.InputBegan:Connect(function(input,
         if ctx.captureThrowView then ctx.captureThrowView(true) end
         if not processed and input.Position and ctx.armThrowView then ctx.armThrowView() end
         if not session then start(true,"meter input") else ctx.capturePetReceiptBaseline(true) end
-        -- The game's meter can remain Visible behind cinema. This passive phase
-        -- marker prevents later Skip/Continue taps from overwriting the baseline.
+         
+         
         session.cinema=true; session.sawMeter=true
     end
 end))
@@ -4280,7 +4280,7 @@ function ctx.observePetReceipt()
         if ctx.captureThrowView then ctx.captureThrowView(true) end
         if not session then start(true,"meter") end
         session.sawMeter=true; session.hudAt=nil
-        -- Inventory moves while aiming must not become the throw's reward.
+         
         if session.dirty then ctx.capturePetReceiptBaseline(true); session.dirty=false end
         return
     end
@@ -4289,29 +4289,29 @@ function ctx.observePetReceipt()
     end
     if not session then return end
     if prompt or ctx.state.cinemaPending or not hud then session.cinema=true end
-    -- Aiming itself hides HUD and anchors the character. A consumed/rejected
-    -- pointer tap can leave that same meter open; do not call it native cinema.
-    -- Actual Resolve is observed independently, and a real prompt remains valid
-    -- evidence even when the old meter stays visible underneath the sequence.
+     
+     
+     
+     
     if session.cinema and not hud and session.sawMeter and (not meter or prompt)
         and ctx.beginNativeCinema then ctx.beginNativeCinema() end
-    if session.cinema and session.dirty and now-session.changedAt>=0 then -- Tool+Income arrive together (test_v1)
+    if session.cinema and session.dirty and now-session.changedAt>=0 then  
         session.dirty=false
         if ctx.resolvePetReceipt(false,true) then clearAttributes() end
     end
-    -- Observe completion without clicking Continue or changing cinemaPending.
-    -- A short grace period allows the reward Tool/attributes to replicate.
+     
+     
     if hud and not meter and not prompt and not ctx.state.nativeCinemaActive and not ctx.state.throwViewArmed
         and not ctx.state.throwCommitted and not ctx.state.nativeCompletePending and ctx.state.nativeReplyReturned~=false then
         session.hudAt=session.hudAt or now
         if now-session.hudAt>=1 and (not session.dirty or now-session.changedAt>=0.35) then
             if session.cinema then close(true)
-            else close(false) end -- cancelled aim, no reward claim
+            else close(false) end  
         end
     else session.hudAt=nil end
     if session and now-session.startedAt>180 then
 
-        -- Discard rather than attribute an unrelated later grant to this throw.
+         
         close(false)
     end
 end
@@ -4324,8 +4324,8 @@ end)
 end
 
 
--- module: throw
--- ClipperHub / throw
+ 
+ 
 MODULES.throw = function(ctx)
 local RunService = ctx.services.RunService
 local cfg = ctx.cfg
@@ -4350,7 +4350,7 @@ end
 function ctx.cancelThrowApproach()
     local own = walking
     walking = nil
-    -- Never send movement after the meter/cinema takes ownership.
+     
     if own and own.root.Parent==ctx.player.Character and not own.root.Anchored
         and not ctx.state.cinemaPending and not ctx.state.nativeCinemaActive and not ctx.state.throwViewArmed
         and not meterObject() and not cinemaPrompt() then
@@ -4409,10 +4409,10 @@ function ctx.enterThrowArea(overallDeadline)
             return "lost_meter"
         end
     end
-    -- A client-side inter-throw guard, not an inferred server cooldown. Runtime
-    -- 161150 re-entered within1ms of cinema completion and repeatedly rebounded.
-    -- Time alone never accepts a throw: an unlocked stable character and then
-    -- the actual meter/cinema must still be observed.
+     
+     
+     
+     
     local function settle(readyAt,phase)
         ctx.cancelThrowApproach()
         local previous,stableAt
@@ -4435,7 +4435,7 @@ function ctx.enterThrowArea(overallDeadline)
     end
     local function run()
         local readyAt=math.max(ctx.state.lastThrowCompletedAt or -math.huge,
-            ctx.state.lastNativeReturnedAt or -math.huge)+0 -- test_v1: 115 L3 throws, no Cooldown/pushback
+            ctx.state.lastNativeReturnedAt or -math.huge)+0  
         stats.readyWait=math.max(0,readyAt-os.clock())
         if stats.readyWait>0 then
             say("Waiting for the next throw...")
@@ -4451,7 +4451,7 @@ function ctx.enterThrowArea(overallDeadline)
             local part = line:IsA("BasePart") and line or line:FindFirstChildWhichIsA("BasePart",true)
             if part then lineZ = part.Position.Z end
         end
-        -- A saved point on the outer lip must still produce a real crossing.
+         
         local target = Vector3.new(cfg.ThrowX,cfg.ThrowY,math.min(cfg.ThrowZ,lineZ-3))
         local approach = Vector3.new(target.X,target.Y,math.max(lineZ+7,target.Z+7))
         if (distance(root.Position,approach)>20 and distance(root.Position,target)>20)
@@ -4463,8 +4463,8 @@ function ctx.enterThrowArea(overallDeadline)
             if result=="meter" or result=="cinema" then return result end
             assert(result=="ready","Throw staging position did not settle")
         end
-        -- Reissue walking after corrections/cleared goals. Position alone is
-        -- not acceptance: return only after a stable meter, never on arrival.
+         
+         
         local function walk(goal,outside,seconds)
             local untilAt = math.min(deadline,os.clock()+seconds)
             local lastCommand,lastDistance,arrivedAt,progressAt = -math.huge,nil,nil,os.clock()
@@ -4474,8 +4474,8 @@ function ctx.enterThrowArea(overallDeadline)
                 if state=="meter" or state=="cinema" then return state end
                 if state=="lost_meter" then return "rebound" end
                 if state=="waiting_meter" then
-                    -- Do not issue even a zero-distance movement while the game
-                    -- owns the meter; it may be delayed or replaced.
+                     
+                     
                 else
                     if locked(part,humanoid) then
                         stats.phase = "waiting_character"
@@ -4489,9 +4489,9 @@ function ctx.enterThrowArea(overallDeadline)
                             return "rebound"
                         end
                         if not lastDistance or d<lastDistance-0.05 then progressAt=os.clock() end
-                        -- Server correction/collision may stop a walk-out a
-                        -- stud short. Require the actual safe side of the line,
-                        -- not sub-stud precision at an arbitrary staging point.
+                         
+                         
+                         
                         local arrived=d<=(outside and 2 or 0.9)
                         if arrived then
                             arrivedAt = arrivedAt or os.clock()
@@ -4527,8 +4527,8 @@ function ctx.enterThrowArea(overallDeadline)
                 if result=="ready" then result=walk(approach,true,3.5) end
                 if result=="meter" or result=="cinema" then return result end
             else result="outside" end
-            -- A failed walk-out is not an exit. Never push across the trigger
-            -- again until a stable outside position was actually observed.
+             
+             
             if result=="outside" then
                 say(attempt==1 and "Walking to throw area..." or "Re-entering throw area (" .. attempt .. "/5)...")
                 result = walk(target,false,4.5)
@@ -4549,7 +4549,7 @@ function ctx.enterThrowArea(overallDeadline)
 end
 table.insert(ctx.disposers,ctx.cancelThrowApproach)
 local function runThrow()
-    -- Allow START to finish an existing cinema after the old build timed out.
+     
     if cinemaPrompt() then finishThrowCinema(); return end
     ctx.state.cinemaContinueSerial = 0
     ctx.state.cinemaInterrupted = false
@@ -4564,7 +4564,7 @@ local function runThrow()
         local phase = enterThrowArea(entryDeadline)
         if ctx.snapshot then pcall(ctx.snapshot,'THROW_ENTRY',{phase=phase,attempt=timingAttempt}) end
         if phase=="cinema" then finishThrowCinema(); return end
-        -- Event hooks that need a live throw session (Feast sandwich arming).
+         
         if phase=="meter" and ctx.onThrowMeterOpen then pcall(ctx.onThrowMeterOpen) end
         local bar = ui("ThrowSequence.Meter.Bar")
         say("Timing throw: waiting for +20...")
@@ -4572,13 +4572,13 @@ local function runThrow()
         local blockedReason,lastBlocked
         while ctx.actionActive("Throw") and os.clock()<deadline do
             if ctx.state.cinemaPending or cinemaPrompt() then finishThrowCinema(); return end
-            -- Meter instances can be replaced after a correction; never read or
-            -- click a detached old bar while waiting for the full-power mark.
+             
+             
             bar=meterObject()
             if not bar then break end
             local marker = bar:FindFirstChild("Marker")
             local value = marker and marker:FindFirstChild("Text")
-            -- Read the displayed power, not a RichText font size/color digit.
+             
             local powerText=value and value.Text:gsub("<[^>]*>","")
             local bonus=powerText and tonumber(powerText:match("[+%-]?%d+"))
             if bonus and bonus>=20 then
@@ -4624,8 +4624,8 @@ local function runThrow()
         local ok,err=pcall(ctx.updateThrowPresentation)
 
     end
-    -- Meter objects can remain Visible underneath the cinematic overlay.
-    -- Do not require them to disappear before handling Skip / Continue.
+     
+     
     finishThrowCinema()
 end
 function ctx.doThrow()
@@ -4640,11 +4640,11 @@ end
 end
 
 
--- module: equipment
--- ClipperHub / equipment: one initial attempt, then once per completed throw.
+ 
+ 
 MODULES.equipment = function(ctx)
 local buttonPath = "AnimalsPanelGui.AnimalsPanel.Body.Content.EquipBest"
-local handledThrow = -1 -- Generation zero is the initial Equip, before any throw.
+local handledThrow = -1  
 local lastUnavailable
 local stats = {dispatches=0,lastThrow=0,outcome="waiting_initial_equip"}
 ctx.state.equipStats = stats
@@ -4672,7 +4672,7 @@ function ctx.doEquip()
         if reason ~= lastUnavailable then lastUnavailable = reason end
         return
     end
-    -- Claim before dispatch so repeated cycle calls cannot click this throw twice.
+     
     handledThrow = throwId
     ctx.state.equippedThroughThrow = throwId
     stats.dispatches,stats.lastThrow = stats.dispatches+1,throwId
@@ -4682,8 +4682,8 @@ end
 end
 
 
--- module: sell_api
--- SellSources192736: native SellShop.sellAll invokes Plot_SellAll, zero args.
+ 
+ 
 MODULES.sell_api = function(ctx)
 local api,retryAt,calling=nil,0,false
 local restoreQuiet
@@ -4708,7 +4708,7 @@ local function libraries()
         local shop=readModule(controllers,"SellShop")
         assert(type(remotes.Invoke)=="function" and type(data.Get)=="function"
             and type(shop.Open)=="function" and type(shop.IsOpen)=="function","Unknown Sell API")
-        -- Optional: rarity lookup (source: SellShop uses AnimalEconomy.Get(ModelName).Rarity).
+         
         local economy
         pcall(function()
             local value=readModule(rs:FindFirstChild("Config"),"AnimalEconomy")
@@ -4743,7 +4743,7 @@ end
 function ctx.invokeSellAll(allowed,before)
     local lib=libraries()
     if not lib or calling or not ctx.backgroundSellIdle() or not allowed() then return nil,"Sale no longer ready" end
-    -- Use the CURRENT shared Invoke so the cinema observer retains ownership.
+     
     local invoke=lib.remotes.Invoke
     if type(invoke)~="function" or not allowed() or not ctx.backgroundSellIdle() then return nil,"Sale changed" end
     calling=true
@@ -4756,14 +4756,14 @@ function ctx.invokeSellAll(allowed,before)
     if type(reply)~="table" or type(reply.Ok)~="boolean" then return nil,"Unknown sale reply" end
     return reply
 end
--- Rarity of a native animal entry; nil when the game data cannot tell.
+ 
 function ctx.nativeAnimalRarity(entry)
     local lib=libraries()
     if not lib or not lib.economy or type(entry)~="table" or entry.ModelName==nil then return end
     local ok,info=pcall(lib.economy.Get,entry.ModelName)
     if ok and type(info)=="table" and type(info.Rarity)=="string" then return info.Rarity end
 end
--- Source-confirmed per-row sale: SellShop sellOne -> Remotes.Invoke("Plot_SellAnimal", id).
+ 
 function ctx.invokeSellOne(id,allowed,before)
     local lib=libraries()
     if not lib or calling or not ctx.backgroundSellIdle() or not allowed() then return nil,"Sale no longer ready" end
@@ -4784,8 +4784,8 @@ function ctx.withQuietSellShop(action)
     if not lib or restoreQuiet then return false,"Background Sell unavailable" end
     local ok,wasOpen=pcall(lib.shop.IsOpen)
     if not ok or type(wasOpen)~="boolean" then return false,"Sell shop state unavailable" end
-    -- Preserve a manual window, including a pending confirmation. New automatic
-    -- opens are suppressed only through this worker's travel/request/return.
+     
+     
     if not wasOpen then
         local original=lib.shop.Open
         local wrapper=function() return false end
@@ -4807,8 +4807,8 @@ end)
 end
 
 
--- module: selling
--- Use the game's Sell Animals shop; Auto Sell has no mutation/income filters.
+ 
+ 
 MODULES.selling = function(ctx)
 local bodyPath="SellShop.SellPanel.Body"
 local busy,lastSkip,lastSkipAt=false,nil,-math.huge
@@ -4819,8 +4819,8 @@ local stats={inputs=0,leftBackpack=0,outcome="idle"}
 local nativePlan,nativePending
 local nativeReadyAt,nativeReady=0,false
 ctx.state.sellStats=stats
--- Source lists (RarityConfig.List / MutationsConfig.List). Values outside
--- these lists are always KEPT in filter mode.
+ 
+ 
 ctx.sellRarities={"Common","Uncommon","Rare","Epic","Legendary","Mythic","Secret",
     "Divine","Celestial","Eternal","Cosmic","Supreme","Sovereign"}
 ctx.sellMutations={"Normal","Gold","Diamond","Emerald","Ruby","Rainbow","Champion","Lucid","Dream"}
@@ -4828,12 +4828,12 @@ local knownRarity,knownMutation={},{}
 for _,n in ipairs(ctx.sellRarities) do knownRarity[n]=true end
 for _,n in ipairs(ctx.sellMutations) do knownMutation[n]=true end
 local function filterOn() return ctx.cfg.SellFilter==true end
--- True when a native-eligible entry passes the user's rarity + mutation filter.
-local bagRarity -- AnimalId -> Rarity attribute of Backpack tools (filled below)
+ 
+local bagRarity  
 local function passesFilter(entry,id)
     if not filterOn() then return true end
-    -- Rarity: the entry itself, the game's AnimalEconomy, then the Backpack
-    -- tool's own Rarity attribute (newer animals may be missing from config).
+     
+     
     local rarity=type(entry.Rarity)=="string" and entry.Rarity or nil
     if not rarity and ctx.nativeAnimalRarity then rarity=ctx.nativeAnimalRarity(entry) end
     if not rarity and id~=nil and bagRarity then rarity=bagRarity(tostring(id)) end
@@ -4871,7 +4871,7 @@ local function inScope(obj,root)
     return false
 end
 local function resolveAll()
-    -- User-supplied Copy Path, resolved under LocalPlayer rather than an account name.
+     
     local button=ctx.ui(bodyPath..".Content.Summary.SellAll")
     if not button or not button:IsA("GuiButton") then return end
     if button~=allButton or not inScope(allLabel,button) or not isAll(allLabel) then
@@ -4889,16 +4889,16 @@ local function confirmButton()
         if confirmConnection then confirmConnection:Disconnect(); confirmConnection=nil end
         watchedConfirm,lastConfirmPressed=control,nil
         if control and control:IsA("GuiObject") then
-            -- Native dialogs reuse the same Yes instance. A hide/reopen can
-            -- happen between worker polls, so identity alone is not a session.
+             
+             
             confirmConnection=control:GetPropertyChangedSignal("Visible"):Connect(function()
                 if not control.Visible then lastConfirmPressed=nil end
             end)
         end
     end
     if not ctx.visible(control) then lastConfirmPressed=nil; return end
-    -- SellAllConfirm can itself be an ImageButton backdrop containing BOTH
-    -- SELL and CANCEL. Its centre is not the affirmative action.
+     
+     
     local found,hasCancel,displayed
     local nodes={control}
     local descendants=control:GetDescendants()
@@ -4919,8 +4919,8 @@ local function confirmButton()
             end
         end
     end
-    -- A label falling back to a shared SELL/CANCEL backdrop cannot identify a
-    -- safe click target. Only a distinct affirmative child (or standalone button).
+     
+     
     if found==control and hasCancel then found=nil end
     return found,control,displayed
 end
@@ -4946,13 +4946,13 @@ local function inventory()
     return ids,count,duplicate
 end
 local function threshold() return ctx.cfg.SellAtCount or 50 end
--- The menu counter follows only direct Backpack tools, including late AnimalId
--- attributes. Transactions still take fresh ID snapshots before every input.
+ 
+ 
 local watchedBag,bagConnections,toolConnections,toolIds,idCounts=nil,{},{},{},{}
 local bagCount,petToolCount=0,0
--- Game update 2026-11-21 (sell scan): the Backpack now holds only a few
--- tools while native SELL ALL sells every not-Placed, not-Bought animal in
--- DataController "Animals". Count exactly what native SELL ALL counts.
+ 
+ 
+ 
 bagRarity=function(id)
     local bag=ctx.player:FindFirstChildOfClass("Backpack")
     if not bag then return end
@@ -4963,7 +4963,7 @@ bagRarity=function(id)
         end
     end
 end
--- Returns (pets the filter would sell, all native SELL ALL pets).
+ 
 local function nativeSellable()
     local animals=ctx.nativeSellAnimals and ctx.nativeSellAnimals()
     if not animals then return end
@@ -4982,8 +4982,8 @@ function ctx.refreshSellCount()
     local label=ctx.view.sellCount
     if not label then return end
     local n,all=nativeSellable()
-    -- The threshold always counts every Backpack pet (what fills the bag);
-    -- the filter only decides which of them are sold.
+     
+     
     local text="Backpack Pets: "..(all or bagCount).." / "..threshold()
     if filterOn() then text=text.."  •  To Sell: "..(n or 0) end
     label.Text=text
@@ -5072,7 +5072,7 @@ local function reconcile(ids)
     if left>0 then
         stats.leftBackpack=stats.leftBackpack+left
 
-        -- Keep only unobserved IDs to avoid counting a late partial update twice.
+         
         for id in pairs(pending) do if not ids[id] then pending[id]=nil end end
     end
     if not remaining then pending=nil end
@@ -5099,10 +5099,10 @@ nativePlan=function()
         local id=tostring(key)
         if known[id] or type(entry)~="table" then return nil,"Ambiguous native animal data" end
         known[id]=entry
-        -- native SELL ALL set (Backpack tools are only a subset now) ...
+         
         if not entry.Placed and not entry.Bought then
             all[id]=true;allCount=allCount+1
-            -- ... narrowed by the optional rarity/mutation filter.
+             
             if passesFilter(entry,key) then eligible[id]=true;raw[id]=key;total=total+1 end
         end
     end
@@ -5120,15 +5120,15 @@ nativePlan=function()
             return nil,"Shop/native Backpack count mismatch; waiting for replication"
         end
     end
-    -- A successful full-count response is authoritative, but stale replicated
-    -- data must not authorize selling the same accepted set a second time.
+     
+     
     if nativePending and nativePending.confirmed then
         for id in pairs(nativePending.ids) do
             if eligible[id] then return nil,"Waiting for confirmed sale replication" end
         end
         nativePending=nil
     end
-    -- Zero-arg SELL ALL only when it sells exactly the filtered set.
+     
     return {ids=eligible,count=total,eligible=eligible,sellCount=total,keys=raw,single=total~=allCount}
 end
 local function doNativeSell()
@@ -5163,8 +5163,8 @@ local function doNativeSell()
         local success,failure=xpcall(function()
             if (root.Position-destination).Magnitude>1 then moved=true;ctx.move(destination) end
             if plan.single then
-                -- Filter keeps some pets: sell each matching pet with the
-                -- game's own per-row request, re-validating every pet first.
+                 
+                 
                 nextAttemptAt=os.clock()+30;nativeReadyAt=0
                 local soldIds,soldCount,failed={},0,nil
                 for id in pairs(plan.eligible) do
@@ -5216,8 +5216,8 @@ local function doNativeSell()
             nativePending.confirmed=sold==plan.sellCount
             stats.outcome="server_confirmed"
             ctx.say("Auto Sell: sold "..sold.." pets")
-            -- Wait a bounded interval for BOTH native data and Backpack to
-            -- settle. Inventory disappearance alone never confirms this sale.
+             
+             
             for sample=1,40 do
                 if not active() or not ctx.backgroundSellIdle() then return end
                 local current=inventory();reconcile(current)
@@ -5234,8 +5234,8 @@ local function doNativeSell()
                 ctx.pause(os.clock()+0.1)
             end
         end,debug.traceback)
-        -- Restore native automatic opening only after leaving our activation
-        -- point. Do not move through OFF, respawn, manual cinema or native Busy.
+         
+         
         if moved and active() and ctx.backgroundSellIdle() and ctx.rootPart()==root then ctx.move(origin) end
         if not success then error(failure,0) end
     end)
@@ -5274,12 +5274,12 @@ function ctx.doSell()
         if duplicate then skip("Duplicate Backpack AnimalId; waiting for inventory"); return end
         if count<threshold() then skip("Waiting for "..threshold().." Backpack pets"); return end
         local visibleConfirm=confirmButton()
-        -- Finishing an already open prompt is the second stage of the existing
-        -- attempt, not another SELL ALL request. Do not wait out its cooldown.
+         
+         
         local resumeConfirm=visibleConfirm and visibleConfirm~=lastConfirmPressed
         if os.clock()<nextAttemptAt and not resumeConfirm then skip("Waiting before the next shop attempt"); return end
-        -- Missing UI and unconfirmed responses retry after 30 seconds; no
-        -- permanent single-pet pending lock and no rapid destructive replay.
+         
+         
         nextAttemptAt=os.clock()+30
         local panel=ctx.ui(bodyPath)
         if not ctx.visible(panel) then
@@ -5323,9 +5323,9 @@ function ctx.doSell()
                 local current,total,dup=inventory()
                 if dup or total~=count or total<threshold() then return false end
                 for id in pairs(ids) do if not current[id] then return false end end
-                -- The game may show/replace its modal during a pointer wait.
-                -- Validate the current affirmative scope and its actual quote,
-                -- never the now-covered background SellAll alone.
+                 
+                 
+                 
                 local yes,scope,quote=confirmButton()
                 if expectedModal then
                     if scope~=expectedModal or yes~=target then return false end
@@ -5360,8 +5360,8 @@ function ctx.doSell()
                 break
             end
             local nextConfirm,nextModal=confirmButton()
-            -- A separate control must become visible after the first action
-            -- never dispatch the same SELL ALL button twice in one attempt.
+             
+             
             if not confirmed and nextConfirm and nextConfirm~=button then
                 local confirmAllowed=guard(nextConfirm,nextModal)
                 if not confirmAllowed() then skip("Confirmation changed or Backpack is below the sell limit"); return end
@@ -5378,7 +5378,7 @@ function ctx.doSell()
             skip("SELL ALL input sent but Backpack is not empty; retry after cooldown")
         end
     end,debug.traceback)
-    -- Keep an unconfirmed shop visible for inspection; do not dismiss unknown dialogs.
+     
     if opened and completed and active() then
         local close=ctx.ui(bodyPath..".Header.CloseButton")
         if ctx.visible(close) then
@@ -5392,8 +5392,8 @@ end
 end
 
 
--- module: purchase_api
--- PurchaseSources180311: exact native Invoke signatures, never guessed remotes.
+ 
+ 
 MODULES.purchase_api = function(ctx)
 local cache,retryAt,foodRetryAt,calling=nil,0,0,false
 local quietRestore
@@ -5473,8 +5473,8 @@ function ctx.invokePurchase(name,method,index,allowed,before)
         or (name=="Food" and (not finite(index) or index<1 or index%1~=0)) then return nil,"Unknown purchase signature" end
     local api=libraries(name=="Food")
     if not api or calling or not ctx.backgroundPurchaseIdle(name) or not allowed() then return nil,"Purchase no longer ready" end
-    -- Resolve live Invoke on every call: the cinema observer/other owners retain
-    -- their current wrapper; we never replace or bypass that shared function.
+     
+     
     local invoke=api.remotes.Invoke
     if type(invoke)~="function" or not ctx.backgroundPurchaseIdle(name) or not allowed()
         or not ctx.backgroundPurchaseIdle(name) then return nil,"Purchase changed" end
@@ -5526,8 +5526,8 @@ function ctx.withQuietFoodShop(action)
     local original,wrapper=api.shop.Open
     local ok,wasOpen=pcall(api.shop.IsOpen)
     if not ok or type(wasOpen)~="boolean" then return false,"Food shop state unavailable" end
-    -- Preserve an already-open manual shop. Suppress only new opens during our
-    -- serialized approach/purchase/return, without changing GUI/ClientState.
+     
+     
     if not wasOpen then
         wrapper=function() return false end
         quietRestore=function()
@@ -5548,8 +5548,8 @@ end)
 end
 
 
--- module: upgrade
--- ClipperHub / upgrade
+ 
+ 
 MODULES.upgrade = function(ctx)
 local lastSkip
 local lastSkipAt = -math.huge
@@ -5564,8 +5564,8 @@ local function active()
         and not ctx.state.cinemaPending and not ctx.cinemaPrompt()
         and not ctx.visible(ctx.ui("ThrowSequence.Meter.Bar"))
 end
--- Currency text is observed on the local training sign. Attribute names/cost
--- formulas are not established, so do not invent a server-side price source.
+ 
+ 
 function ctx.upgradeDiagnostics()
     local lines = {}
     local area = ctx.find(workspace,"LocalPlotProps.TrainingArea")
@@ -5592,7 +5592,7 @@ function ctx.trainingUpgradeQuote()
         local price, source, ambiguous
         for _, scope in ipairs(scopes) do
             for _, obj in ipairs(scope:GetDescendants()) do
-                -- Hidden price data is useful; the button still requires its prompt.
+                 
                 if obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox") then
                     local value = ctx.currencyAmount(obj.Text)
                     if value and value >= 0 and value < math.huge then
@@ -5609,8 +5609,8 @@ function ctx.trainingUpgradeQuote()
         if ambiguous then return nil, "Multiple different training prices; cannot select a reliable upgrade cost" end
         if price then return {part=part, prompt=prompt, price=price, source=source} end
     end
-    -- A PlayerGui BillboardGui/SurfaceGui may Adorn the training area. Never
-    -- select another player's sign or an unrelated price based on its name.
+     
+     
     local price, source, ambiguous = priceIn(ctx.attachedGuis(area))
     if ambiguous then return nil,"Multiple attached training prices; cannot choose a cost" end
     if price then return {part=part,prompt=prompt,price=price,source=source} end
@@ -5648,7 +5648,7 @@ function ctx.doUpgrade()
     ctx.closeAnimals()
     ctx.stopTraining()
     if not active() then return end
-    -- Preparatory UI actions can yield: check the latest balance before moving.
+     
     quote, reason = affordable()
     if not quote then skip(reason); return end
 
@@ -5685,7 +5685,7 @@ function ctx.doUpgrade()
     current, reason = affordable()
     if not current or current.part ~= quote.part then skip(reason or "Upgrade location changed"); return end
     lastSkip = nil
-    -- Tap E once, only after a fresh affordability check at the pad.
+     
 
     attemptedPart,attemptedPrice,attemptedUntil=current.part,current.price,os.clock()+30
     ctx.tapKey(Enum.KeyCode.E)
@@ -5694,8 +5694,8 @@ end
 end
 
 
--- module: plot_upgrade
--- User-confirmed clickable sign; read current price, never guess remotes.
+ 
+ 
 MODULES.plot_upgrade = function(ctx)
 local nextAttempt=0
 local nextPreparation=0
@@ -5729,8 +5729,8 @@ local function interactionRange(quote)
     local prompt=spot and spot:FindFirstChild("UpgradePrompt")
     if not anchor or not anchor:IsA("BasePart") or not spot or not spot:IsA("Attachment")
         or not prompt or not prompt:IsA("ProximityPrompt") then return nil,"Plot interaction range unavailable" end
-    -- Source-confirmed native prompt, disabled on mouse/keyboard clients.
-    -- Enabled is NOT a purchase permission. Keep the existing real button input.
+     
+     
     local radius=prompt.MaxActivationDistance
     local position=spot.WorldPosition
     if type(radius)~="number" or radius~=radius or radius<=0 or radius==math.huge
@@ -5757,8 +5757,8 @@ local function readQuote(hidden)
     local sign=ctx.ui("PlotUpgradeSign")
     local button=ctx.ui("PlotUpgradeSign.Root.Upgrade")
     if not sign or not button or not button:IsA("GuiButton") then return nil,"Upgrade button missing" end
-    -- Runtime F8: MAX is a separate visible Root.Max.Text, while the old
-    -- Upgrade.Label price remains present but hidden. Never read that stale cost.
+     
+     
     local max=ctx.ui("PlotUpgradeSign.Root.Max")
     if max and ctx.visible(max) then
         for _,text in ipairs(texts(max)) do
@@ -5810,8 +5810,8 @@ local function trainingHint()
     local button=ctx.ui("PlotUpgradeSign.Root.Upgrade")
     if not sign or not sign:IsA("SurfaceGui") or not button or ctx.visible(button) then return end
     if sign==maxSign and sign.Adornee==maxAnchor then return end
-    -- Hidden labels authorize stopping training ONLY, never travel/input.
-    -- The current visible quote and cash must be checked again after exit.
+     
+     
     return readQuote(true)
 end
 local function skip(reason)
@@ -5826,14 +5826,14 @@ local function reconcile()
     if not sign then return end
     local current=capacity()
     local sameSign=sign==pending.sign and (not pending.anchor or sign.Adornee==pending.anchor)
-    -- A real upgrade may rebuild LocalPlotProps and replace the local sign's
-    -- Adornee. Accept that replacement only with the exact observed next
-    -- capacity at the same user-confirmed local GUI path, never from price.
+     
+     
+     
     if not sameSign and (not current or current~=pending.targetCapacity) then return end
     local quote,reason=ctx.plotUpgradeQuote()
     if (current and pending.capacity and current>pending.capacity) or reason=="MAX" then
-        -- Capacity/MAX is game UI evidence. A click, balance deduction or a
-        -- changed price alone must never count as a successful upgrade.
+         
+         
         settlingPrice=pending.price
         pending=nil; nextAttempt=0; nextPreparation=0
         ctx.state.plotUpgradeOutcome="confirmed"
@@ -5854,8 +5854,8 @@ local function waiting()
     return true
 end
 function ctx.requestPlotUpgrade()
-    -- New ON requests preserve the same cooldown; recovery no longer depends
-    -- on toggling the feature or disabling unrelated actions.
+     
+     
     lastReason=nil
 end
 local function clearPostThrowGate()
@@ -5872,16 +5872,16 @@ function ctx.queuePostThrowPlotUpgrade()
     local serial=ctx.state.completedThrows or 0
     if not ctx.cfg.PlotUpgrade or not ctx.state.alive or not ctx.state.running or serial<=lastQueuedThrow then return end
     lastQueuedThrow=serial
-    -- One checkpoint per completed batch. Never replace an unconfirmed target
-    -- with the next displayed price or a second throw's baseline.
+     
+     
     if not postThrowGate then postThrowGate={serial=serial}; ctx.state.plotUpgradeWaiting=true end
 end
 function ctx.awaitPostThrowPlotUpgrade()
     while ctx.plotUpgradeGateActive() do
         if not active() then return false end
         if ctx.dreamlandPriorityReady and ctx.dreamlandPriorityReady() then return false end
-        -- Native training can restart on its pad before the sign is revealed.
-        -- Exit through its existing Stop button before reading the idle quote.
+         
+         
         if ctx.training and ctx.training() then ctx.stopTraining() end
         local quote,reason=ctx.plotUpgradeQuote()
         local gate=postThrowGate
@@ -5910,8 +5910,8 @@ function ctx.awaitPostThrowPlotUpgrade()
                 skip(reason=="MAX" and "MAX" or "completed; resuming enabled features")
                 return true
             end
-            -- Poll known labels at4Hz; actual retries still keep the existing
-            --30s input cooldown, fresh range/funds/occlusion and STOP guards.
+             
+             
             if ctx.plotUpgradeReady() then ctx.doPlotUpgrade() end
             if not ctx.plotUpgradeGateActive() then return true end
         end
@@ -5974,8 +5974,8 @@ function ctx.doPlotUpgrade()
         end
     end
     if not quote then skip(reason); return end
-    -- The background request is verified only for this native local SurfaceGui
-    -- with its actual prompt range. Unknown layouts keep validated pointer input.
+     
+     
     background=background and quote.sign:IsA("SurfaceGui")
     if quote.price==settlingPrice then return end
     settlingPrice=nil
@@ -5994,8 +5994,8 @@ function ctx.doPlotUpgrade()
     cash=ctx.money()
     if not prepared or prepared.button~=quote.button or prepared.price~=quote.price
         or not cash or cash<prepared.price then skip(reason or "Quote/money changed before approach"); return end
-    -- SurfaceGui.MaxDistance is a drawing limit, not native purchase range.
-    -- PlotController can reject a perfectly visible click with TooFar.
+     
+     
     local nearby,rangeReason,range=inRange(prepared)
     if rangeReason then skip(rangeReason); return end
     if not nearby or (not background and not onScreen(quote.button)) then
@@ -6013,8 +6013,8 @@ function ctx.doPlotUpgrade()
             target=Vector3.new(anchor.Position.X+x,root.Position.Y,anchor.Position.Z+z)
         end
         if not target then skip(why or "Sign approach unavailable"); nextPreparation=os.clock()+3; return end
-        -- Preparation without a click is not an unconfirmed purchase. Keep the
-        -- natural camera and a short bounded retry for offscreen/occluded signs.
+         
+         
         nextPreparation=os.clock()+3
         ctx.move(target)
     end
@@ -6048,17 +6048,17 @@ function ctx.doPlotUpgrade()
         ok,err=pcall(function()
             local reply,why=ctx.invokePurchase("PlotUpgrade","Plot_UpgradeFence",nil,allowed,before)
             if not reply then error(why,0) end
-            -- Keep capacity/MAX reconciliation; sending a request or receiving
-            -- a price/balance change never releases the post-throw checkpoint.
+             
+             
             if not reply.Ok then ctx.say("Plot upgrade: "..tostring(reply.Reason or "not accepted")) end
         end)
     else ok,err=pcall(ctx.clickScreenButton,current.button,allowed,before,{preparePlot=true}) end
     if not active() then return end
     if pending then
         skip(ok and "input sent; waiting for game confirmation" or "input interrupted; checking game result")
-        -- Keep this one serialized action at the sign while native UI/handler
-        -- work completes. Returning to the training pad immediately can hide
-        -- the sign/re-enter training before the purchase is processed.
+         
+         
+         
         for sample=1,50 do
             reconcile()
             if not pending or not active() then break end
@@ -6072,8 +6072,8 @@ end
 end
 
 
--- module: food
--- ClipperHub / food
+ 
+ 
 MODULES.food = function(ctx)
 local cfg = ctx.cfg
 local lastSkip
@@ -6125,8 +6125,8 @@ function ctx.foodPlan()
         end
     end
     if not current then return nil, "Current equipped food unknown; no purchase", true, true end
-    -- One catalog step only. Do not jump to the most expensive affordable item,
-    -- or past a missing card whose price/state has not been observed.
+     
+     
     local index = current+1
     local card = cards:FindFirstChild("Food" .. index)
     if not card then return nil,"Next food Food" .. index .. " is not in the loaded catalog" end
@@ -6139,8 +6139,8 @@ function ctx.foodPlan()
             .. " text=" .. string.format("%q",label.Text),false,true
     end
     local cash = ctx.money()
-    -- Latest user policy: enough cash buys the next food, no reserve for a bar
-    -- or percentage floor. Unknown cash still permits a free owned equip only.
+     
+     
     if not owned and not cash then return nil,"Cannot read money for food",false,true end
     if not owned and cash < price then
         return nil,"Next food " .. card.Name .. " needs=" .. price .. " cash=" .. cash
@@ -6197,8 +6197,8 @@ local function doNativeFood()
             if not plan.owned then
                 local reply,reason=ctx.invokePurchase("Food","Shop_Buy",plan.index,function() return allowed(false) end,before)
                 if not reply or not reply.Ok then skip(reason or tostring(reply and reply.Reason or "Purchase not accepted")); return end
-                -- Native replication, not a click or a balance change, proves
-                -- ownership before the separate equip request is authorized.
+                 
+                 
                 for sample=1,30 do
                     if not active() or not ctx.backgroundPurchaseIdle("Food") or not sameLocation() then return end
                     local current,owned=ctx.nativeFoodState(plan.index)
@@ -6222,8 +6222,8 @@ local function doNativeFood()
             end
             skip("Waiting for equipped Food confirmation")
         end,debug.traceback)
-        -- Leave the activation circle before restoring native auto-open, using
-        -- the same worker. STOP/manual cinema never authorizes return movement.
+         
+         
         if moved and active() and ctx.backgroundPurchaseIdle("Food") then ctx.move(origin) end
         if not success then error(failure,0) end
     end)
@@ -6232,7 +6232,7 @@ end
 function ctx.doFood()
     if not active() then return end
     if ctx.backgroundPurchaseAvailable and ctx.backgroundPurchaseAvailable("Food") then return doNativeFood() end
-    -- Inspect existing hidden cards first. No shop trip just to discover poverty.
+     
     local plan, reason, needsCatalog, issue = ctx.foodPlan()
     if plan and attemptedCard==plan.card and os.clock()<(attemptedUntil or 0) then return end
     if not plan and (not needsCatalog or not canInitialize()) then skip(reason,issue); return end
@@ -6263,7 +6263,7 @@ function ctx.doFood()
         cards.CanvasPosition = Vector2.new(math.max(0, x), cards.CanvasPosition.Y)
         ctx.pause(os.clock()+0.3)
         if not active() then return end
-        -- Re-evaluate after scrolling; no stale balance/price may authorize a buy.
+         
         local fresh
         fresh, reason, needsCatalog, issue = ctx.foodPlan()
         if not fresh then skip(reason,issue); return end
@@ -6293,8 +6293,8 @@ end
 end
 
 
--- module: boost_fps
--- Local visual reductions. Unknown pet ownership is always left visible.
+ 
+ 
 MODULES.boost_fps = function(ctx)
 local session
 local nextRetry=0
@@ -6338,10 +6338,10 @@ local function ownership(obj)
         local id=record[1]
         if id==ctx.player.UserId then return false end
         if plotPet and id and session.players[id] and not localScope then return true end
-        -- Unknown/conflicting plot ownership may not be overridden by a pet tag.
+         
         return false
     end
-    -- Asset metadata is not plot ownership. Consult it only outside Plots.
+     
     for _,ancestor in ipairs(ancestors) do
         if ancestor:IsA("Model") and (ancestor:GetAttribute("AnimalId")~=nil or ancestor:GetAttribute("AnimalName")~=nil) then pet=true end
         for key in pairs(ownerKeys) do
@@ -6353,7 +6353,7 @@ local function ownership(obj)
             end
         end
     end
-    -- A conflicting/local ancestry can never authorize hiding our own animal.
+     
     return pet and not localScope and not conflict and owner~=nil
         and session.players[owner] and owner~=ctx.player.UserId
 end
@@ -6395,7 +6395,7 @@ local function pop(s)
     if q.head>q.tail then return nil,false end
     local obj=q.items[q.head]; q.items[q.head]=nil; q.head=q.head+1
     if q.head>q.tail then q.items={}; q.head=1; q.tail=0 end
-    if s.queued[obj]~=q then return nil,true end -- promoted, ignore old normal entry
+    if s.queued[obj]~=q then return nil,true end  
     s.queued[obj]=nil
     return obj,true,q==s.priority
 end
@@ -6482,8 +6482,8 @@ local function targets(obj)
         or obj:IsA("BlurEffect") or obj:IsA("BloomEffect") or obj:IsA("SunRaysEffect")
         or obj:IsA("DepthOfFieldEffect") then result.Enabled=false end
     if obj:IsA("Explosion") then result.Visible=false end
-    -- Enabled alone does not hide explicit Emit() bursts or particles already
-    -- alive. Mask their drawing without clearing/destroying the emitter.
+     
+     
     if obj:IsA("ParticleEmitter") then result.Transparency=invisibleParticles; result.Rate=0 end
     if obj:IsA("Smoke") then result.Opacity=0 end
     if hidden then
@@ -6496,8 +6496,8 @@ local function targets(obj)
 end
 local function apply(s,obj,desired)
     local properties=s.records[obj] or {}
-    -- Register before any connect/write: a later property can fail after an
-    -- earlier property was already changed and still needs rollback.
+     
+     
     s.records[obj]=properties
     for property,record in pairs(properties) do
         if desired[property]==nil then restore(obj,{[property]=record}); properties[property]=nil end
@@ -6525,7 +6525,7 @@ local function begin()
     local s={normal=queue(),priority=queue(),queued={},shallow={},seededRoots={},records={},models={},connections={},
         plotOwners={},scopes={},plotChildren={},rootNames={},rootSlots={},playerWatches={},identities={},departing={}}
     session=s
-    -- Do not make pet visuals wait behind tens of thousands of biome parts.
+     
     seedPlots(s,workspace:FindFirstChild("Plots"))
     for _,obj in ipairs(workspace:GetChildren()) do watchRoot(s,obj) end
     apply(s,ctx.services.Lighting,{GlobalShadows=false})
@@ -6578,8 +6578,8 @@ process=function(s,priorityOnly,seconds,limit)
         end
     end
     if not priorityOnly and workspace.CurrentCamera~=s.camera then s.camera=workspace.CurrentCamera; enqueue(s,s.camera) end
-    -- Spend a bounded slice on urgent pet work; map decorations get only the
-    -- remainder. Never turn a large initial world into one blocking traversal.
+     
+     
     local normalWork=0
     for i=1,limit do
         if os.clock()>=deadline then break end
@@ -6635,8 +6635,8 @@ local function finishDrain(s)
     if s.drain then s.drain:Disconnect(); s.drain=nil end
     if s.petStartedAt then s.petFinishedAt=os.clock() end
 end
--- Temporary event connection drains ONLY queued pet work. No normal-world
--- scans, input, rendering bindings, logging or disk I/O in this callback.
+ 
+ 
 ensureDrain=function(s)
     if s.drain or session~=s then return end
     local run=ctx.services.RunService
@@ -6660,7 +6660,7 @@ local function update()
     process(s,false,0.004,256)
     finishDrain(s)
     if s.petFinishedAt and s.priority.head>s.priority.tail then
-        -- Release completed-burst bookkeeping outside the urgent Heartbeat drain.
+         
 
         s.petStartedAt,s.petFinishedAt,s.petJobs=nil,nil,0
     end
@@ -6686,9 +6686,9 @@ table.insert(ctx.disposers,release)
 end
 
 
--- module: dreamland
--- PlaceVersion1261: bounded power selection and real Dreamland Collection data.
--- Uses the existing serialized worker; no farm task, listeners or synthetic rewards.
+ 
+ 
+ 
 MODULES.dreamland = function(ctx)
 local cfg,s=ctx.cfg,ctx.state
 local cache,retryAPI,readAt,snapshot=nil,0,0,nil
@@ -6720,7 +6720,7 @@ local function libraries()
             and type(api.area.DepthInArea)=='function' and type(api.area.GetLaunchPosition)=='function'
             and type(api.level.ThrowPowerForLevel)=='function' and type(api.areas.IndexByKey)=='table',
             'Unsupported native throw API')
-        -- Dreamland is optional: the event ended; Index/Feast must not depend on it.
+         
         local okD,dream=pcall(readModule,shared,'Dreamland')
         local okZ,zones=pcall(readModule,config,'DreamlandConfig')
         if okD and okZ and type(dream.State)=='function' and type(dream.IsEligible)=='function'
@@ -6733,7 +6733,7 @@ local function libraries()
     retryAPI=os.clock()+30
 end
 function ctx.dreamlandForeignEvent()
-    -- Native live-event ownership, never a local UI toggle or inferred timer.
+     
     local ok,name=pcall(function()
         for _,event in ipairs({'BensDream','RingRush','IceMonster','SandwichStack'}) do
             local stage=workspace:GetAttribute('LiveEventStage_'..event)
@@ -6822,9 +6822,9 @@ local function targetFor(v)
                 local length=geometry.ZStart-geometry.ZEnd
                 local required=count.lastMissing>0 and (count.lastMissing-1)/count.total or 0
                 if finite(length) and length>0 then
-                    -- Reach the deep pool, keeping native landing margins. At
-                    -- lower levels use the deepest reachable point only if it
-                    -- actually unlocks the last missing entry in this zone.
+                     
+                     
+                     
                     local distance=launch.Z-geometry.ZStart+length*0.96
                     local power=math.clamp(math.floor(distance-bonus+0.5),minimum,maximum)
                     local position,landed=api.area.ComputeLanding(power+bonus,0)
@@ -6859,13 +6859,13 @@ function ctx.dreamlandTarget(force)
     local ok,target=pcall(targetFor,v)
     return ok and target or nil,ok and 'No reachable missing map; more throw power needed' or 'Map/power data unavailable'
 end
--- Auto Collect Index (scan 2026-11-21 + AnimalRoll source): Shared.AnimalRoll
--- Weights(bait, areaIndex, depth) is the game's own catch distribution. Pick
--- the lowest playable map with missing Index pets and the reachable landing
--- depth that maximises the chance of a missing pet with the equipped food.
+ 
+ 
+ 
+ 
 local indexLib,indexRetry,indexCache,indexCacheAt,indexReason=nil,0,nil,0,nil
 local indexMismatch=0
-local foodOwner,foodRetryAt=nil,0 -- user's own food while a lower one is borrowed
+local foodOwner,foodRetryAt=nil,0  
 local INDEX_MIN_CHANCE=0.01
 local function indexLibraries()
     if indexLib then return indexLib end
@@ -6878,8 +6878,8 @@ local function indexLibraries()
         assert(node and node:IsA('ModuleScript'),'Missing AnimalsData')
         local animals=require(node)
         assert(type(roll.Weights)=='function' and type(foods.Get)=='function' and type(animals)=='table','Unsupported roll API')
-        -- World tab only (user): Limited collections (Dreamland/Thanksgiving)
-        -- have their own event features. IndexRewardsConfig names World areas.
+         
+         
         local world
         pcall(function()
             local rewards=readModule(rs:FindFirstChild('Config'),'IndexRewardsConfig')
@@ -6904,8 +6904,8 @@ local function indexTargetFor(v)
     local foodId=api.data:Get('EquippedFood') or 1
     local food=lib.foods.Get(foodId)
     if type(food)~='table' or not finite(food.Bait) then return nil,'Unknown equipped food' end
-    -- Owned foods may be switched with the native Shop_Equip (ShopController
-    -- source); lower foods are what make low-map Common/Uncommon pets possible.
+     
+     
     local foods={{id=foodId,bait=food.Bait}}
     local ownedFoods=api.data:Get('OwnedFoods')
     if type(ownedFoods)=='table' then
@@ -6972,8 +6972,8 @@ local function indexTargetFor(v)
                     if top and choice.id==originalId then original=top end
                     if top and (not best or top.chance>best.chance) then best=top end
                 end
-                -- Prefer the user's own food, then the equipped one, unless another
-                -- owned food is clearly (>10%) better for this map.
+                 
+                 
                 if original and best and original.chance>=best.chance*0.9 then best=original
                 elseif current and best and current.chance>=best.chance*0.9 then best=current end
                 if best and best.chance>=INDEX_MIN_CHANCE then return best end
@@ -7009,8 +7009,8 @@ local function indexStatus(text)
     end)
     if cfg.IndexCollect then pcall(ctx.say,'Index: '..text) end
 end
--- Owned food switch: remember the user's food, switch with native Shop_Equip
--- (in place first; at the Food shop pad if the server refuses), restore later.
+ 
+ 
 local function foodNow(api)
     local ok,value=pcall(api.data.Get,api.data,'EquippedFood')
     return ok and value or nil
@@ -7040,7 +7040,7 @@ local function equipFood(api,foodIndex,label)
         done=okAt and type(replyAt)=='table' and replyAt.Ok==true and confirmed()
         if s.alive and s.running then pcall(ctx.move,origin) end
     end
-    -- Suppress the shop popup when possible; never skip the equip because of it.
+     
     if ctx.withQuietFoodShop then pcall(ctx.withQuietFoodShop,trip) end
     if not ran then xpcall(trip,debug.traceback) end
     if done then foodRetryAt=0 else indexStatus('Food '..foodIndex..' not confirmed; retrying in 30s') end
@@ -7068,10 +7068,10 @@ local function restoreFood(api)
     end
     return false
 end
--- Thanksgiving Feast sandwiches (scan 2026-11-21: Shared.Thanksgiving,
--- Config.ThanksgivingConfig, SandwichThrow). Throw_UseSandwich(key) arms one
--- owned sandwich for the next native throw (nil disarms); the catch is the
--- zone's event pet from AnimalAt(zone, depth) (Section = third of the map).
+ 
+ 
+ 
+ 
 local feastLib,feastRetry=nil,0
 local feastSnap,feastAt=nil,0
 local feastCache,feastReason,feastCacheAt=nil,nil,0
@@ -7124,11 +7124,11 @@ local function feastCount(f,name,...)
     return ok and tonumber(value) or 0
 end
 ctx.feastCount=feastCount
--- Auto Mega Sandwich at 100/100 Gobbler (user rule): the Gobbler is caught by
--- the throw AFTER progress reaches the goal (GobblerReady + ReadyNotice "Throw
--- one more"), and a Mega order guarantees at least a Large pet. While the
--- switch is on and the Gobbler is not caught: keep 1 Mega in reserve; once
--- ready, only a Mega may be thrown into Starfall Heights.
+ 
+ 
+ 
+ 
+ 
 local function megaRule(f)
     if not cfg.FeastMega or not f.lib or f.data.GobblerCaught==true then return nil end
     local goal=f.lib.config.Gobbler.Goal or 100
@@ -7162,9 +7162,9 @@ local function landing(api,power,bonus)
     local depth=type(landed)=='number' and position and api.area.DepthInArea(landed,position.Z) or nil
     return landed,depth
 end
--- Smallest power whose native landing reaches map `index` at depth >= goal
--- (the landing distance grows with power). Also returns the estimate when the
--- map is beyond this level's maximum.
+ 
+ 
+ 
 local function minimumPower(v,index,goal)
     local api=v.api
     local maximum=api.level.ThrowPowerForLevel(v.level)
@@ -7196,7 +7196,7 @@ local function playableArea(api,key)
     if api.areas.IsPlayable and not api.areas.IsPlayable(info) then return nil end
     return index
 end
--- Starfall Heights minimum power for the menu, independent of the switches.
+ 
 function ctx.feastStarfallPower()
     local f=ctx.readFeast()
     if not f.lib then return nil end
@@ -7221,7 +7221,7 @@ local function gobblerTargetFor(f)
     local rule=megaRule(f)
     local key
     if rule and rule.ready then
-        -- The catch throw: Mega only; never another size into Starfall Heights.
+         
         if rule.mega<1 then return nil,megaWaitReason(f) end
         key='Mega'
     else
@@ -7256,8 +7256,8 @@ local function feastIndexTargetFor(f)
                 missingTotal=missingTotal+1
                 local index=playableArea(f.api,zone)
                 if index then
-                    -- AnimalFor(zone, section): a Section pet needs that third of
-                    -- the map; the zone's default pet needs the thirds before it.
+                     
+                     
                     local lo,hi=0.03,0.93
                     if finite(animal.Section) then lo=(animal.Section-1)/3+0.03
                     elseif sectioned then hi=2/3-0.03 end
@@ -7283,8 +7283,8 @@ function ctx.feastTarget(force)
     if not force and os.clock()<feastCacheAt then return feastCache,feastReason end
     local f=ctx.readFeast(force)
     local target,reason
-    -- User rule: during the Feast with Auto Feast Farm, only food throws (for
-    -- ingredients) plus Auto Cook; every sandwich is thrown after the Feast.
+     
+     
     local feastOn=cfg.FeastFarm and f.lib and f.state.Active==true
     if not f.lib then reason=f.reason
     elseif not f.eligible or f.state.Open~=true then reason='Waiting for the Thanksgiving picnic to open'
@@ -7307,21 +7307,21 @@ function ctx.feastTarget(force)
     feastCache,feastReason,feastCacheAt=target,reason,os.clock()+1
     return target,reason
 end
--- Deep Freeze (scan 2026-11-28: Config.DeepFreezeConfig, DeepFreezeController,
--- DeepFreezeWorld). Every 30 min a 5-min run freezes Shared.DeepFreeze
--- .FrozenZones(State()) (Starfall Heights always). A catch landing in a frozen
--- zone may be an ice cube: the server adds the zone's frozen pet (by catch rank,
--- Config Animals[].Ranks) to Index and may give that zone's Ice Monster piece
--- (PieceState HELD). Food only; no extra item is armed for these throws.
+ 
+ 
+ 
+ 
+ 
+ 
 local freezeLib,freezeRetry=nil,0
 local freezeSnap,freezeAt=nil,0
 local freezeCache,freezeReason,freezeCacheAt=nil,nil,0
 local freezeMismatch,freezeMismatchRun=0,nil
--- Aim for the middle of the frozen map. The user saw landing mismatches with
--- the 4% edge goal on 2026-11-29; the actual cause was never confirmed.
--- Shallower goals only if the middle is out of reach.
+ 
+ 
+ 
 local FREEZE_DEPTHS={0.5,0.3,0.15}
--- Alternates after every completed throw so neither goal starves the other.
+ 
 local freezeTurn,freezeFoodBlockedUntil='Pieces',0
 local function freezeStatus(text)
     if s.freezeThrowStatus==text then return end
@@ -7387,8 +7387,8 @@ local function freezeByArea(f)
     table.sort(list,function(a,b) return (keys[a.zone] or math.huge)<(keys[b.zone] or math.huge) end)
     return list
 end
--- Ice Monster pieces: the lowest frozen map whose piece is still missing, at
--- the minimum power that lands inside it.
+ 
+ 
 local function freezePieceTargetFor(f,only)
     local blocked
     for _,entry in ipairs(freezeByArea(f)) do
@@ -7407,8 +7407,8 @@ local function freezePieceTargetFor(f,only)
     end
     return nil,blocked or 'Every frozen map piece is already collected'
 end
--- Deep Freeze Index: in each frozen map, the landing depth that maximises the
--- native roll weight of the ranks whose frozen pet is still missing.
+ 
+ 
 local function freezeIndexTargetFor(f,onlyZone)
     local lib=indexLibraries()
     if not lib then return nil,'Native Index roll data unavailable' end
@@ -7455,7 +7455,7 @@ local function freezeIndexTargetFor(f,onlyZone)
             local top,own,now
             if finite(length) and length>0 then
                 for step=0,23 do
-                    -- 12%..88% of the map: a margin from both edges (landing drift).
+                     
                     local distance=launch.Z-geometry.ZStart+length*(0.12+0.76*step/23)
                     local power=math.clamp(math.floor(distance-bonus+0.5),minimum,maximum)
                     if not tried[power] then
@@ -7483,8 +7483,8 @@ local function freezeIndexTargetFor(f,onlyZone)
                 if pick and choice.id==current then now=pick end
                 if pick and (not top or pick.chance>top.chance) then top=pick end
             end
-            -- Same rule as Auto Collect Index: the user's own food, then the
-            -- equipped one, unless another owned food is clearly (>10%) better.
+             
+             
             if top and own and own.chance>=top.chance*0.9 then top=own
             elseif top and now and now.chance>=top.chance*0.9 then top=now end
             if top and top.chance>=INDEX_MIN_CHANCE then
@@ -7519,14 +7519,14 @@ function ctx.freezeTarget(force)
                 if cfg.FreezePieces and cfg.FreezeIndex then return nil,tostring(pieceReason)..' | Index: '..tostring(indexReason) end
                 return nil,pieceReason or indexReason
             end
-            -- One throw serves both goals when the map misses its piece and a pet.
+             
             local function both(zone)
                 local aimed=freezePieceTargetFor(f,zone) and freezeIndexTargetFor(f,zone)
                 if aimed then aimed.selection='Both' end
                 return aimed
             end
-            -- Maps missing both go first. Always-frozen maps (Starfall, 2.5% piece)
-            -- only take part in the alternation, or they would starve the rest.
+             
+             
             local always={}
             for _,zone in ipairs(type(f.lib.config.AlwaysFrozen)=='table' and f.lib.config.AlwaysFrozen or {}) do always[zone]=true end
             for _,entry in ipairs(freezeByArea(f)) do
@@ -7563,10 +7563,10 @@ local function gobblerSignature(api)
     end
     return table.concat(parts,'|')
 end
--- In-game 2026-11-21: Throw_UseSandwich before the meter -> {Ok=false,
--- Reason='NoSession'}. The native SandwichThrow.Begin runs when the throw
--- meter opens, so the sandwich is armed from throw.lua at that moment, before
--- the +20 confirmation. A refusal leaves that throw as a normal food throw.
+ 
+ 
+ 
+ 
 function ctx.onThrowMeterOpen()
     local target=s.dreamlandTarget
     if not s.dreamlandThrowActive or not target or not target.sandwich or not cache then return end
@@ -7585,18 +7585,18 @@ function ctx.onThrowMeterOpen()
 end
 local function disarmSandwich(api)
     if not armed then return true end
-    -- The armed sandwich belongs to one native throw session; outside it the
-    -- server answers NoSession, so one attempt is enough either way.
+     
+     
     pcall(api.remote.Invoke,'Throw_UseSandwich',nil)
     armed=nil
     return true
 end
--- Dreamland (limited event) first, then Feast sandwiches, then Index collection.
+ 
 local function pickTarget(force)
     local target,reason
     if cfg.DreamlandAuto then target,reason=ctx.dreamlandTarget(force) end
     if target then return target end
-    -- Deep Freeze runs only 5 of every 30 minutes: it goes first while active.
+     
     if cfg.FreezePieces or cfg.FreezeIndex then
         local t2,r2=ctx.freezeTarget(force)
         if t2 then return t2 end
@@ -7705,8 +7705,8 @@ local function restorePower(cleanup)
     local ok,reply=pcall(api.remote.Invoke,'Player_SetThrowPower',original)
     restoring=false
     if ok and type(reply)=='table' and reply.Ok==true then
-        -- Keep ownership until replication confirms. Never repeat an accepted
-        -- restore just because data arrives after the native reply.
+         
+         
         owner.restoreAccepted=true
     end
     if powerValue(api)==original then owner=nil;return true end
@@ -7723,8 +7723,8 @@ local function applyPower(v,target)
     if value==target.power then return true end
     local original=owner and owner.original or value
     pendingPower={original=original,previous=value,applied=target.power,started=os.clock()}
-    -- Set before invoking so OFF/STOP/Unload during a yielding native reply
-    -- cannot lose the original setting or permit a second concurrent request.
+     
+     
     nextWrite=os.clock()+2
     local ok,reply=pcall(api.remote.Invoke,'Player_SetThrowPower',target.power)
     if not ok or type(reply)~='table' or reply.Ok~=true then
@@ -7837,7 +7837,7 @@ function ctx.serviceDreamland()
         if cfg.FreezePieces or cfg.FreezeIndex then freezeStatus(v.reason) end
         return false
     end
-    -- A sandwich this hub armed must never ride along on a normal food throw.
+     
     if armed and not receipt and idle(v.api,false) then disarmSandwich(v.api) end
     if owner and owner.restoreAccepted then
         if powerValue(v.api)==owner.original then owner=nil
@@ -7868,21 +7868,21 @@ function ctx.serviceDreamland()
         if not useFood(v.api,target) then return true end
     elseif target.mode=='freeze' and target.food then
         if not useFood(v.api,target) then
-            -- Never lose the 5-minute freeze to a refused switch: use the food in hand.
+             
             freezeFoodBlockedUntil=os.clock()+60;freezeCacheAt=0
             freezeStatus('Food switch refused; using the equipped food');return true
         end
     elseif target.mode=='freeze' and foodOwner and cfg.FreezeIndex then
-        -- A piece throw works with the borrowed food; no back-and-forth per throw.
+         
     elseif foodOwner then
-        -- Dreamland and sandwich throws use the user's own food.
+         
         if not restoreFood(v.api) then return true end
     end
     if not applyPower(v,target) then return true end
     if not ctx.dreamlandPriorityReady() or not idle(v.api,false) then return true end
     local current=pickTarget(true)
     if not current or current.power~=target.power or current.area~=target.area then return true end
-    -- The sandwich itself is armed by onThrowMeterOpen once the meter opens.
+     
     if target.sandwich and os.clock()<armRetryAt then return true end
     local source=v.data.Caught
     if target.mode=='index' or target.mode=='feast' or target.mode=='freeze' then source=v.api.data:Get('Index') end
@@ -7903,7 +7903,7 @@ function ctx.serviceDreamland()
     else status('Target '..target.area..' — power '..target.effective) end
     local ok=ctx.runOptional('Throw',ctx.doThrow)
     s.throwSessionActive=false
-    if (s.completedThrows or 0)>oldCount then armed=nil end -- the native throw used it
+    if (s.completedThrows or 0)>oldCount then armed=nil end  
     if not locked() then
         if not ok or (s.completedThrows or 0)<=oldCount then
             receipt=nil;s.dreamlandThrowActive=false;s.dreamlandTarget=nil;retryThrow=os.clock()+3
@@ -7930,7 +7930,7 @@ function ctx.dreamlandSettingsChanged(key)
     end
     if key=='IndexCollect' then manualOverride=false;indexMismatch=0;indexCacheAt=0;foodRetryAt=0
         if not cfg.IndexCollect then s.indexCollectStatus=nil end end
-    -- Do not discard pending native requests, the owned power or a committed throw.
+     
 end
 function ctx.restoreDreamlandWhenStopped()
     if s.running or s.busy then return end
@@ -7956,11 +7956,11 @@ function ctx.refreshDreamlandView()
     ctx.paintDreamlandCollection(v,body,message)
 end
 table.insert(ctx.disposers,function()
-    -- Best-effort owned rollback only at a safe native boundary; never overwrite
-    -- a manual value or alter an in-flight native throw during unload.
+     
+     
     if cache and (owner or pendingPower) then pcall(restorePower,true) end
     if cache and armed then pcall(cache.remote.Invoke,'Throw_UseSandwich',nil);armed=nil end
-    -- Borrowed food: one in-place native re-equip, never a move during unload.
+     
     if cache and foodOwner then
         local original=foodOwner.original
         foodOwner=nil;s.indexFoodOverride=false
@@ -7970,14 +7970,14 @@ end)
 end
 
 
--- module: feast_event
--- Thanksgiving Feast Event (scan 2026-11-21: Shared.Thanksgiving,
--- Config.ThanksgivingConfig, ThanksgivingController). Native remotes only:
---   Thanksgiving_Action("Cook", "Regular"|"Big"|"Mega") -> {Ok,Used,RewardReady,Reason}
---   Thanksgiving_Action("Claim")                          -> {Ok,Rewards,Reason}
--- Reasons NotEnough/NothingToClaim/Closed/TooFast/TooFar. The server checks the
--- distance to the Turkey Chef, so a refused in-place call (TooFar) switches to a
--- short trip to the Picnic Table and back. Runs inside the existing worker.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 MODULES.feast_event = function(ctx)
 local cfg,s=ctx.cfg,ctx.state
 local nextService,needTrip,backoffUntil=0,false,0
@@ -8009,8 +8009,8 @@ local function orderCost(f,key)
 end
 local function nextJob(f)
     if cfg.FeastClaim and count(f,'RewardsPending',f.data)>=1 then return {action='Claim',feature='FeastClaim'} end
-    -- Gobbler 100/100 without a Mega: save ingredients and cook exactly one Mega
-    -- (Cook Size ignored, works even with Auto Cook off); then Cook Size resumes.
+     
+     
     local rule=ctx.feastMegaRule and ctx.feastMegaRule(f)
     if rule and rule.ready and rule.mega<1 then
         local cost=orderCost(f,'Mega')
@@ -8029,7 +8029,7 @@ end
 local function signature(f)
     return count(f,'TotalIngredients',f.data)..'|'..count(f,'TotalSandwiches',f.data)..'|'..tostring(f.data.RewardsClaimed)
 end
--- One native request; waits briefly for the replicated data to reflect it.
+ 
 local function invoke(f,job)
     local before=signature(f)
     local ok,reply
@@ -8055,7 +8055,7 @@ local function invoke(f,job)
     end
     return accepted,reason
 end
--- Runs every ready job (cook as many as possible, claim treats).
+ 
 local function runJobs(atTable)
     local done=0
     for _=1,40 do
@@ -8142,7 +8142,7 @@ function ctx.feastSettingsChanged(key)
     if key=='FeastCook' or key=='FeastClaim' then needTrip=false end
     if not (cookEnabled() or cfg.FeastClaim) then s.feastStatus=nil end
 end
--- Menu panel (1s diagnostics loop; only while the page is open or in use).
+ 
 local function clock(seconds)
     if not finite(seconds) then return '--:--' end
     seconds=math.max(0,math.floor(seconds))
@@ -8194,17 +8194,17 @@ end
 end
 
 
--- module: deep_freeze
--- Deep Freeze Event (scan 2026-11-28: Config.DeepFreezeConfig, DeepFreezeController,
--- DeepFreezeFX). Native remotes only:
---   DeepFreeze_Action("Talked")           -> {Ok}          (Captain Skip intro)
---   DeepFreeze_Action("Place", zoneKey)   -> {Ok,Reason,Rewards,Final}
---   DeepFreeze_Action("MonsterSeen")      -> sent by the client after the finale
--- Reasons TooFast/TooFar/Closed/NothingToPlace. A refused in-place call (TooFar)
--- switches to a short trip to the Cryo Chamber / Captain Skip and back.
--- The ice cube itself is a client-only reveal (DeepFreezeFX.PlayCube waits up to
--- 15s per press for a tap or the native Confirm action); the catch, Index pet and
--- piece are already granted by the server when the throw lands.
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
 MODULES.deep_freeze = function(ctx)
 local cfg,s=ctx.cfg,ctx.state
 local nextService,needTrip,backoffUntil=0,false,0
@@ -8327,7 +8327,7 @@ function ctx.serviceFreeze()
         local _,reason=runJobs(false)
         if reason~='TooFar' then return true end
     end
-    -- runOptional needs a real switch name: the one that asked for this job.
+     
     local feature=(job.action=='Place' or cfg.FreezePlace) and 'FreezePlace' or cfg.FreezePieces and 'FreezePieces' or 'FreezeIndex'
     ctx.runOptional(feature,function() trip(job) end)
     nextService=os.clock()+1
@@ -8338,10 +8338,10 @@ function ctx.freezeSettingsChanged(key)
     if key=='FreezePlace' then needTrip=false end
     if not anyFreeze() then s.freezeStatus=nil end
 end
--- Auto Break Ice Cubes: while the native cube prompt is shown, dispatch the
--- game's own Confirm action (the same signal its waitPress listens to) once per
--- 1s diagnostics tick (no extra task): ~4s per cube instead of up to 60s.
--- No OS clicks; skipped when the API is missing.
+ 
+ 
+ 
+ 
 local function cubeVisible()
     local gui=ctx.pg:FindFirstChild('DeepFreezeCube')
     if not gui or not gui.Enabled then return false end
@@ -8361,7 +8361,7 @@ function ctx.serviceFreezeCube()
     s.freezeCubeStatus=fired and 'Breaking ice cube' or 'Ice cube tap failed'
     return fired
 end
--- Menu panel (1s diagnostics loop; only while the page is open or in use).
+ 
 local function clock(seconds)
     if not finite(seconds) then return '--:--' end
     seconds=math.max(0,math.floor(seconds))
@@ -8420,8 +8420,8 @@ end
 end
 
 
--- module: dreamland_shop
--- Mr. Hush purchases use the existing serialized worker and native catalog.
+ 
+ 
 MODULES.dreamland_shop = function(ctx)
 local cfg,s=ctx.cfg,ctx.state
 local selections={
@@ -8487,15 +8487,15 @@ local function bought(v,key)
 end
 local function reconcile(v)
     if not pending then return true end
-    -- Replication and the deferred UI refresh can run before Invoke returns.
-    -- Only the request owner may reconcile its result after that boundary.
+     
+     
     if busy then return false end
     local confirmed
     if pending.key=='DreamPotion' then confirmed=v.potions>=pending.potions+pending.count
     else
         local count=bought(v,pending.key)
         confirmed=count and v.day==pending.day and count>=pending.bought+1
-        -- A successful old-day reply must not block the next actual stock day.
+         
         if pending.accepted and v.day>pending.day then confirmed=true end
     end
     if confirmed then
@@ -8556,8 +8556,8 @@ function ctx.serviceDreamlandShop()
         ctx.stopTraining()
         if locked() then return false end
     end
-    -- Re-read after a yielding training stop. Price/funds/stock/setting/STOP,
-    -- character and native ownership must still authorize the same single buy.
+     
+     
     v=read(true)
     if not v or not idle(v,false) then return false end
     if ctx.dreamlandPriorityReady and ctx.dreamlandPriorityReady() then return false end
@@ -8600,8 +8600,8 @@ function ctx.refreshDreamlandShop()
     ctx.view.dreamlandShopInfo.Text=v and table.concat(parts,'\n') or reason
     ctx.view.dreamlandShopStatus.Text=s.dreamlandShopStatus or 'Choose which items to buy automatically.'
 end
--- Shop data/capability faults are optional: never let them escape through the
--- training readiness hint or repeatedly abort the shared action worker.
+ 
+ 
 for _,method in ipairs({'dreamlandShopReady','serviceDreamlandShop','refreshDreamlandShop'}) do
     local original=ctx[method]
     ctx[method]=function(...)
@@ -8618,9 +8618,9 @@ end
 end
 
 
--- module: anti_afk
--- AFKRejoin caches this exact GameConfig table and reads IdleSeconds each poll.
--- Own only that scalar while ON; Roblox idle input remains a separate layer.
+ 
+ 
+ 
 MODULES.anti_afk = function(ctx)
 local s,cfg=ctx.state,ctx.cfg
 local owned,guardProblem
@@ -8641,7 +8641,7 @@ local function releaseGuard()
     if not owned then return true end
     local record=owned
     local ok=pcall(function()
-        -- Do not overwrite another script's later value.
+         
         if record.config.IdleSeconds==math.huge then
             record.config.IdleSeconds=record.original
             assert(record.config.IdleSeconds==record.original,'AFK guard restore not confirmed')
@@ -8669,8 +8669,8 @@ local function guard()
         local original,retry=config.IdleSeconds,config.RetrySeconds
         assert(type(original)=='number' and original>0 and original<math.huge
             and type(retry)=='number' and retry>0 and retry<math.huge,'Unknown AFKRejoin timers')
-        -- Register rollback before attempting a protected write. Never replace
-        -- the cached table, unlock readonly data or intercept teleport/remotes.
+         
+         
         owned={config=config,original=original}
         config.IdleSeconds=math.huge
         assert(config.IdleSeconds==math.huge,'AFK guard write not confirmed')
@@ -8709,8 +8709,8 @@ function ctx.updateAntiAFK()
             or (guardProblem or 'Game AFK guard unavailable'))
     end
     paint()
-    -- Player.Idled is not the only trigger: queue one pulse per minute even
-    -- when that event is unavailable. Never pulse inside a farm/native action.
+     
+     
     if os.clock()>=pulseAt then pending=true end
     if not pending or os.clock()<idleAt then return end
     local safe,allowed=pcall(safeIdleInput)
@@ -8723,8 +8723,8 @@ function ctx.updateAntiAFK()
         local camera=workspace.CurrentCamera
         assert(camera and point and point.X==point.X and point.Y==point.Y,'Idle input position unavailable')
         if not safeIdleInput() then return end
-        -- Atomic native right-click at the unchanged pointer: no left-click,
-        -- movement/key dispatch, pointer repositioning or camera property write.
+         
+         
         user:ClickButton2(point,camera.CFrame)
         pending=false;pulseAt=os.clock()+60;idleProblem=nil;log('ANTI_AFK_IDLE_INPUT')
     end)
@@ -8753,7 +8753,7 @@ function ctx.antiAFKChanged()
     ctx.updateAntiAFK()
     if ctx.say then pcall(ctx.say,'Anti AFK: '..tostring(s.antiAfkStatus)) end
 end
--- One event queues work; it never clicks from a native callback or starts a task.
+ 
 pcall(function()
     table.insert(ctx.connections,ctx.player.Idled:Connect(function()
         if eligible() then pending=true end
@@ -8763,10 +8763,10 @@ table.insert(ctx.disposers,function()retired=true;pending=false;releaseGuard() e
 end
 
 
--- module: index_rewards
--- Auto Claim Index: uses the game's own IndexRewardsController (Claimable /
--- State / Claim -> Remotes "IndexRewards_Claim"). No GUI clicks, no movement.
--- Polled from the diagnostics 1s loop; the claim itself runs in its own task.
+ 
+ 
+ 
+ 
 MODULES.index_rewards = function(ctx)
 local s,cfg=ctx.state,ctx.cfg
 local api,apiProblem,probeAt=nil,nil,0
@@ -8802,8 +8802,8 @@ local function controller()
     apiProblem=(tostring(result):gsub('^.-:%d+: ',''))
     return nil,apiProblem
 end
--- Fallback (scan 2026-11-21): the controller's Claimable() returns a cached
--- list; recompute with the game's pure Shared.IndexRewards.Claimable(data).
+ 
+ 
 local shared,sharedProbeAt=nil,0
 local function sharedClaimable()
     if not shared and os.clock()>=sharedProbeAt then
@@ -8829,7 +8829,7 @@ local function sharedClaimable()
     return ok and type(list)=='table' and list or nil
 end
 local function eligible() return not retired and s.alive and cfg.IndexClaim==true end
--- Claimable() is the game's cached list of collections whose reward is ready.
+ 
 local function candidates(index)
     local ok,list=pcall(index.Claimable)
     if not ok or type(list)~='table' then list=nil end
@@ -8864,7 +8864,7 @@ local function claimAll(index,keys)
             claimed=claimed+1;refused[key]=nil
             if ctx.say then pcall(ctx.say,'Index reward claimed: '..key) end
         else
-            -- A refused collection is retried later; it never blocks the others.
+             
             refused[key]=os.clock()+60
         end
         task.wait(0.5)
@@ -8904,18 +8904,18 @@ table.insert(ctx.disposers,function()retired=true end)
 end
 
 
--- module: controller
--- ClipperHub / independent switches and serialized feature orchestration.
+ 
+ 
 MODULES.controller = function(ctx)
 local cfg=ctx.cfg
 local actionKeys={"AllInOne","Train","X2","Throw","Equip","Sell","Upgrade","PlotUpgrade","Food","DreamlandAuto","DreamlandClaim","DreamlandCash","DreamlandTraining","DreamlandPotion","IndexCollect",
     "FeastFarm","FeastCook","FeastClaim","FeastGobbler","FeastIndex","FeastMega",
     "FreezePieces","FreezeIndex","FreezePlace","FreezeCube"}
--- Dreamland ended (EndsAt 1795269600, scan 2026-11-21) and its tab is now the
--- Feast Event: saved Dreamland switches must not run without a visible control.
+ 
+ 
 for _,key in ipairs({"DreamlandAuto","DreamlandClaim","DreamlandCash","DreamlandTraining","DreamlandPotion"}) do cfg[key]=false end
--- Thanksgiving ended (EndsAt 1795874400 = Deep Freeze release, scan 2026-11-28):
--- its tab is now Deep Freeze Event, so saved Feast switches stay off.
+ 
+ 
 for _,key in ipairs({"FeastFarm","FeastCook","FeastClaim","FeastGobbler","FeastIndex","FeastMega"}) do cfg[key]=false end
 ctx.state.controlRevision=0
 local function present(method,...)
@@ -9065,7 +9065,7 @@ function ctx.halt(message)
     if message then present("say",message) end
 end
 local function cycle()
-    -- Manual throws use presentation/receipt observation without counting an AIO throw.
+     
     if ctx.state.throwViewArmed or (ctx.state.nativeCinemaManual and ctx.state.nativeCinemaActive) then return end
     if ctx.dreamlandForeignEvent and ctx.dreamlandForeignEvent()
         and not ctx.state.cinemaPending then return end
@@ -9107,9 +9107,9 @@ local function cycle()
         if current() and ctx.state.completedThrows>completedAtStart then queuePlotCheckpoint() end
         return
     end
-    -- A meter may already be open when saved switches initialize or the user
-    -- enables AIO. Let effective Throw handle that real entry in place; trying
-    -- to start Train would either teleport out or repeatedly cancel this cycle.
+     
+     
+     
     local existingMeter=ctx.featureEnabled("Throw") and ctx.visible(ctx.ui("ThrowSequence.Meter.Bar"))
     if existingMeter and turn and turn.phase=="train" then
         turn.phase="throw"
@@ -9123,8 +9123,8 @@ local function cycle()
     ctx.serviceSell()
     if ctx.featureEnabled("Train") or ctx.state.purchaseUrgent then ctx.servicePurchases() end
     if not current() then return end
-    -- Optional shop gets one opportunity per cycle, after existing mandatory
-    -- gates/purchases. It must leave this cycle available to the normal farm.
+     
+     
     if ctx.serviceDreamlandShop then
         local ok,err=pcall(ctx.serviceDreamlandShop)
         if not ok then present('snapshot','DREAMLAND_SHOP_ERROR',{reason=err}) end
@@ -9205,9 +9205,9 @@ function ctx.syncAutomation()
             local batch=cfg.AllInOne and ctx.state.allInOneTurn
             local urgentDeferred=ctx.state.throwViewArmed or ctx.state.nativeCinemaActive or ctx.state.cinemaPending
                 or ctx.state.throwCommitted or (batch and batch.phase=="throw" and batch.completed<batch.target)
-            -- Urgent purchases can remain deferred throughout a manual/native
-            -- throw. Always yield once: otherwise an early-returning cycle and
-            -- purchaseUrgent (or drain-only running=false) spin this sole worker.
+             
+             
+             
             if ctx.state.alive and (ctx.state.running or ctx.state.throwDraining) then task.wait(0.05) end
             while ctx.state.alive and ctx.state.running and revision==ctx.state.controlRevision
                 and (not ctx.state.purchaseUrgent or urgentDeferred) and os.clock()<deadline do
@@ -9276,7 +9276,7 @@ local function toggle(key,label,desc,page)
     ctx.refreshToggle(b,cfg[key],true)
     return b
 end
--- Numeric options: exact typed value plus a slider over a practical range.
+ 
 local function number(key,title,min,max,page,softMax)
     local box
     local function commit(value)
@@ -9293,7 +9293,7 @@ local function number(key,title,min,max,page,softMax)
     table.insert(ctx.connections,box.FocusLost:Connect(function() commit(tonumber(box.Text)) end))
     return box
 end
--- Main Farm
+ 
 ctx.addSection('Loop',pages['Main Farm'])
 toggle("AllInOne","Auto Trainning and Throwing With Loop",description,'Main Farm')
 number("TrainSeconds","Training Time (Seconds)",5,3600,'Main Farm',600)
@@ -9304,7 +9304,7 @@ toggle("X2","Auto Tap X2","Automatically target the x2 bonus when it appears dur
 toggle("Throw","Auto Throw Food ( Full Power )","Automatic throw and power bar alignment +20 power",'Main Farm')
 toggle("X2ThrowSpeed","X2 Throw Speed",nil,'Main Farm')
 toggle("Equip","Equip Best","Equip your best pet in backpack",'Main Farm')
--- Deep Freeze Event (replaces the ended Thanksgiving Feast tab)
+ 
 local freezePage=pages['Deep Freeze Event']
 ctx.addSection('Deep Freeze',freezePage)
 ctx.addFreezePanel(freezePage)
@@ -9314,7 +9314,7 @@ ctx.addSection('Cryo Chamber',freezePage)
 toggle("FreezePlace","Auto Place Pieces","Puts every piece you hold into Captain Skip's Cryo Chamber",'Deep Freeze Event')
 toggle("FreezeCube","Auto Break Ice Cubes","Taps the ice cube for you so throws don't wait",'Deep Freeze Event')
 ctx.view.freezeNote=ctx.textLabel('Maps freeze for 5 minutes every 30 minutes (Starfall Heights every time). Between freezes the normal farm keeps running. Captain Skip is talked to automatically. The 42-pet Index reward (Frozen trail) is claimed by Auto Claim Index.',nil,54,freezePage)
--- Upgrade
+ 
 ctx.addSection('Upgrades',pages.Upgrade)
 toggle("Upgrade","Upgrade Training Bar","Automatically upgrade the training bar to the next level",'Upgrade')
 toggle("PlotUpgrade","Auto Upgrade Plot","Automatic plot upgrade",'Upgrade')
@@ -9322,7 +9322,7 @@ toggle("Food","Buy Next Food","Auto buy next food",'Upgrade')
 ctx.addSection('Index',pages.Upgrade)
 toggle("IndexClaim","Auto Claim Index","Claim Index collection rewards as soon as they are complete",'Upgrade')
 toggle("IndexCollect","Auto Collect Index","Catch missing World Index pets, lowest map first; sets power and borrows an owned lower Food when needed",'Upgrade')
--- Auto Sell
+ 
 ctx.addSection('Selling',pages['Auto Sell'])
 toggle("Sell","Auto Sell All Backpack",nil,'Auto Sell')
 number("SellAtCount","Sell When Backpack Reaches",1,1000000,'Auto Sell',500)
@@ -9342,7 +9342,7 @@ end
 if ctx.sellRarities then chips("Rarity",ctx.sellRarities,"SellR_") end
 if ctx.sellMutations then chips("Mutation",ctx.sellMutations,"SellM_") end
 ctx.refreshSellCount()
--- Setting
+ 
 ctx.addSection('Performance',pages.Setting)
 toggle("BoostFPS","Boost FPS",nil,'Setting')
 toggle("AntiAFK","Anti AFK","Waiting for protection...",'Setting')
@@ -9364,8 +9364,8 @@ end)
 end
 
 
--- module: diagnostics
--- Menu interaction and protected deferred UI/Anti AFK maintenance.
+ 
+ 
 MODULES.diagnostics = function(ctx)
 local UIS=ctx.services.UIS
 local connections=ctx.connections
@@ -9373,8 +9373,8 @@ local drag={active=false}
 local launcherDrag={active=false,suppressClick=false}
 ctx.view.dragState=drag
 ctx.view.launcherDrag=launcherDrag
--- Use real rendered bounds (including UIScale/window movement), never an
--- invisible full-screen overlay. Closing/opening animation footprints count.
+ 
+ 
 function ctx.menuOwnsPointer(input)
     if not ctx.state.alive then return false end
     local ok,hit=pcall(function()
@@ -9397,10 +9397,10 @@ function ctx.menuOwnsPointer(input)
     end)
     return ok and hit==true
 end
--- ThrowMeter/RevealSequence ignore gameProcessedEvent, but both consult the
--- native TapBlockers.Hit API. Add only our visible footprint to that decision.
--- Add() has no Remove(), so an owned reversible wrapper avoids retained GUI
--- registrations on every Hub reload. Outside the Hub all returns stay native.
+ 
+ 
+ 
+ 
 pcall(function()
     local scripts=ctx.player:FindFirstChild('PlayerScripts')
     local client=scripts and scripts:FindFirstChild('Client')
@@ -9416,13 +9416,13 @@ pcall(function()
             and ctx.menuOwnsPointer(input) then return true end
         return original(input,...)
     end
-    -- Register rollback before touching the optional native table.
+     
     table.insert(ctx.disposers,function() if api.Hit==owned then api.Hit=original end end)
     api.Hit=owned
 end)
--- Keep camera gestures that START in the Hub there through release, even if
--- dragged beyond its edge. Gestures started in the world must receive their
--- original release; hovering the menu halfway through must not steal it.
+ 
+ 
+ 
 local cameraRight,cameraTouches=false,{}
 function ctx.releaseMenuPointerCapture() cameraRight=false;cameraTouches={} end
 pcall(function()
@@ -9499,7 +9499,7 @@ end))
 table.insert(connections, ctx.view.gui:GetPropertyChangedSignal("Enabled"):Connect(function()
     if ctx.state.alive and not ctx.view.gui.Enabled then ctx.view.gui.Enabled = true end
 end))
--- UI work deferred from restricted executor callbacks still needs a safe retry.
+ 
 local function refresh(method)
     if ctx[method] then
         local ok,err=pcall(ctx[method])
@@ -9568,16 +9568,16 @@ ctx.view = {
   menuAnimating = false,
 }
 
--- Tabs used by the ported feature controller. UI stays 100% ClipperHub.
+ 
 ctx.view.pages = { Home = home }
 ctx.view.pages["Main Farm"] = window:AddTab("Main Farm", TAB_ICONS.MainFarm)
 ctx.view.pages["Deep Freeze Event"] = window:AddTab("Deep Freeze Event", TAB_ICONS.DeepFreeze)
 ctx.view.pages.Upgrade = window:AddTab("Upgrade", TAB_ICONS.Upgrade)
 ctx.view.pages["Auto Sell"] = window:AddTab("Auto Sell", TAB_ICONS.AutoSell)
--- Tab Setting sudah ada di ClipperHub: pakai tab Pengaturan yang lama.
+ 
 ctx.view.pages.Setting = settings
 
--- Sidebar display names stay short; internal page keys keep the feature names.
+ 
 for key, shortLabel in pairs({
   ["Main Farm"] = "Main Farm",
   ["Deep Freeze Event"] = "Deep Freeze",
@@ -9588,7 +9588,7 @@ for key, shortLabel in pairs({
   if page and page.Label then page.Label.Text = shortLabel end
 end
 
--- Urutan sidebar yang diminta: fitur dulu, lalu tab bawaan ClipperHub.
+ 
 for tab, order in pairs({
   [home] = 1,
   [ctx.view.pages["Main Farm"]] = 2,
@@ -9901,7 +9901,7 @@ function ctx.flushMenuState()
 end
 
 function ctx.updateMenuStats()
-  -- ClipperHub owns its own compact footer; no separate stat panel needed.
+   
 end
 
 function ctx.refreshMenuKeyLabel()

@@ -1,23 +1,7 @@
--- [LocalScript] | Lokasi: StarterPlayer > StarterPlayerScripts (paste sebagai LocalScript)
---[[
-    Bike For Eggs - Mobile UI v5 (Sidebar Edition)
-    ------------------------------------------------------------
-    - UI memakai BFEUI (mini library yang ditanam di file ini).
-      Jadi tidak butuh HttpGet / library luar yang bisa mati.
-    - Fitur dipisah per halaman lewat sidebar.
-    - Tombol minimize (-) dan close (X).
-    - Anti double-run: kalau script masih jalan, muncul peringatan
-      "Script sudah berjalan!".
-    - Debug: katalog client (Rarity/Value/Weight) + snapshot + probe egg.
-    - Versi ringkas: ambil egg otomatis + pilih rarity minimum.
-    - Filter aman: kalau rarity belum terbaca, egg tetap bisa diambil.
-    - Galeri egg + halaman Info dipakai mode debug.
-    - Tema ClipperHub: biru + hitam, ikon digambar tanpa emoji.
+ 
+ 
 
-    File asli TIDAK diubah. Ini file baru: BikeForEggsMobile_v5.lua
-]]
-
---[[ ===================== 1. ANTI DOUBLE-RUN ===================== ]]
+ 
 local GUI_NAME = "BFE_Mobile_v5"
 local G1
 pcall(function() if getgenv then G1 = getgenv() end end)
@@ -49,7 +33,7 @@ local function findExistingGui()
 end
 
 local function simpleNotice(titleText, descText, buttons)
-    -- Palet disamakan dengan C di ui_library.lua dan THEME di loader.lua.
+     
     local CARD = Color3.fromRGB(14, 18, 28)
     local PANEL = Color3.fromRGB(24, 33, 52)
     local BLUE = Color3.fromRGB(48, 145, 255)
@@ -97,7 +81,7 @@ local function simpleNotice(titleText, descText, buttons)
     accent.BorderSizePixel = 0
     accent.Parent = frame
 
-    -- Mark ClipperHub digambar, bukan emoji.
+     
     local badge = Instance.new("Frame")
     badge.Size = UDim2.fromOffset(34, 34)
     badge.Position = UDim2.fromOffset(14, 16)
@@ -200,7 +184,7 @@ if envGet("BFE_V5_Running") == true or existingGui then
     showAlreadyNotice()
     return
 end
---[[ ===================== 2. BOOT ===================== ]]
+ 
 local function boot()
     envSet("BFE_V5_Running", true)
 
@@ -208,21 +192,18 @@ local function boot()
     local UIS = game:GetService("UserInputService")
     local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-    --[[ ===================== 3. BFEUI MINI LIBRARY ===================== ]]
-    --[[
-        Palet dan ikon disamakan dengan loader.lua (ClipperHub).
-        Kalau mengubah warna di sini, ubah juga THEME di loader.lua.
-    ]]
+     
+     
     local C = {
-        bg      = Color3.fromRGB(7, 9, 14),      -- BLACK
-        panel   = Color3.fromRGB(14, 18, 28),    -- CARD
+        bg      = Color3.fromRGB(7, 9, 14),       
+        panel   = Color3.fromRGB(14, 18, 28),     
         panel2  = Color3.fromRGB(18, 24, 38),
         panel3  = Color3.fromRGB(24, 33, 52),
-        stroke  = Color3.fromRGB(33, 52, 82),    -- LINE
-        text    = Color3.fromRGB(232, 240, 255), -- TEXT
-        sub     = Color3.fromRGB(140, 160, 192), -- MUTED
-        accent  = Color3.fromRGB(48, 145, 255),  -- BLUE
-        accent2 = Color3.fromRGB(18, 72, 150),   -- BLUE_DARK
+        stroke  = Color3.fromRGB(33, 52, 82),     
+        text    = Color3.fromRGB(232, 240, 255),  
+        sub     = Color3.fromRGB(140, 160, 192),  
+        accent  = Color3.fromRGB(48, 145, 255),   
+        accent2 = Color3.fromRGB(18, 72, 150),    
         green   = Color3.fromRGB(72, 220, 152),
         red     = Color3.fromRGB(255, 96, 112),
         yellow  = Color3.fromRGB(247, 190, 74),
@@ -253,8 +234,8 @@ local function boot()
         return s
     end
 
-    -- Ikon digambar dari Frame + UICorner. Tanpa emoji dan tanpa Asset ID.
-    -- Dipakai ulang oleh title bar, tombol mengambang, dan sidebar.
+     
+     
     local function drawIcon(parent, name, size, color, knock)
         local s = size or 20
         local accent = color or C.accent
@@ -289,8 +270,8 @@ local function boot()
 
         local label
         if name == "clipperhub" or name == "brand" then
-            part(1, 1, 22, 22, accent, 6, nil, true)          -- tile
-            part(17, 1, 3, 7, cut, 1.5, 38, false)            -- klip
+            part(1, 1, 22, 22, accent, 6, nil, true)           
+            part(17, 1, 3, 7, cut, 1.5, 38, false)             
             label = inst("TextLabel", {
                 Size = UDim2.fromOffset(s, s),
                 BackgroundTransparency = 1,
@@ -402,7 +383,7 @@ local function boot()
         winGrad.Parent = win
         self.window = win
 
-        -- Cahaya biru lembut di bagian atas window.
+         
         local topGlow = inst("Frame", {
             Size = UDim2.new(1, 0, 0, 96),
             BackgroundColor3 = C.accent2,
@@ -564,7 +545,7 @@ local function boot()
 
         local float
         if logoId ~= "" then
-            -- Mode logo: cuma gambar penuh, tanpa kotak / stroke / titik.
+             
             float = inst("ImageButton", {
                 Name = "Float",
                 Size = UDim2.fromOffset(52, 52),
@@ -575,7 +556,7 @@ local function boot()
                 AutoButtonColor = false,
                 Visible = false,
             }, gui)
-            corner(float, 10) -- border radius 10 (rentang 5-15)
+            corner(float, 10)  
             self.dot = nil
         else
             float = inst("TextButton", {
@@ -753,7 +734,7 @@ local function boot()
             self.dot.Visible = v and true or false
             self.float.BackgroundColor3 = v and C.accent2 or C.panel2
         end
-        -- Mode logo sengaja tidak diubah supaya gambarnya tetap polos.
+         
     end
 
     function BFEUI:toast(text, kind)
@@ -814,7 +795,7 @@ local function boot()
         if self.gui then pcall(function() self.gui:Destroy() end) end
         if self.cfg.onDestroy then pcall(self.cfg.onDestroy, reason or "destroy") end
     end
-    --[[ ===================== 4. PAGE WIDGETS ===================== ]]
+     
     Page.__index = Page
 
     function Page:_add(o)
@@ -1239,7 +1220,7 @@ local function boot()
         }
     end
 
-    --[[ ===================== 5. STATE & DATA ===================== ]]
+     
     local AREAS = {
         {"Forest",         Vector3.new(597, 72, -316)},
         {"Lake",           Vector3.new(743, 72, -419)},
@@ -1275,7 +1256,7 @@ local function boot()
         Color3.fromRGB(190, 120, 255),
         Color3.fromRGB(255, 240, 160),
     }
-    -- Dipakai HANYA untuk field rarity eksplisit / feedback claim.
+     
     local RARITY_ALIAS = {
         basic = 1, common = 1, starter = 1, normal = 1,
         uncommon = 2,
@@ -1324,8 +1305,8 @@ local function boot()
     local categoryImage = {}
     local uidCategory = {}
     local uidArea = {}
-    local assetUidHints = {} -- Uid asli dari StealTargetEvent (bukan nama model AreaEgg_)
-    -- Katalog metadata dari ReplicatedStorage.Directory._Index (diisi oleh 42_catalog).
+    local assetUidHints = {}  
+     
     local catalog = {
         at = -1e9, count = 0, err = 0, byKey = {}, entries = {}, keyCount = 0, rarRaw = nil, read = nil,
         rarityNumber = {}, rarityLabel = {},
@@ -1342,10 +1323,10 @@ local function boot()
     local probeAt = -1e9
     local toggleRefs = {}
 
-    --[[ ===================== 6. LOG SYSTEM ===================== ]]
+     
     local logs = {}
-    -- Simpan banyak baris untuk Copy All, tapi tampilkan hanya sebagian agar
-    -- TextLabel tidak berat di HP.
+     
+     
     local LOG_CAP = { store = 4000, line = 3000, ui = 300 }
     local logDirty = true
     local logScroll, logLabel
@@ -1390,7 +1371,7 @@ local function boot()
         end
     end
 
-    --[[ ===================== 7. HELPERS ===================== ]]
+     
     local function getRoot()
         local char = lp.Character
         if not char then return nil end
@@ -1436,9 +1417,9 @@ local function boot()
         oc = 1e27, no = 1e30, dc = 1e33,
     }
 
-    -- Parsing rarity HANYA dari field yang jelas (Rarity, Tier, claim feedback, dll).
-    -- "Cosmic" di nama area tidak boleh masuk lewat jalur ini.
-    -- Taruh di helper (sebelum snapshot) supaya applyCategoryMeta bisa memanggilnya.
+     
+     
+     
     local function rarityOf(value)
         if type(value) == "number" then
             if value >= 1 and value <= #RARITY then return math.floor(value) end
@@ -1447,8 +1428,8 @@ local function boot()
         if type(value) ~= "string" then return 0 end
         local s = value:lower():gsub("[%s_%-]+", "")
         if s == "" then return 0 end
-        -- Urutan RarityNumber dari modul game diprioritaskan (Exclusive=7,
-        -- BrainrotGod=6, dll.) sebelum alias statis.
+         
+         
         local rn = catalog and catalog.rarityNumber
         if rn and rn[s] then return rn[s] end
         local best = 0
@@ -1497,8 +1478,8 @@ local function boot()
         return "{" .. table.concat(parts, ", ") .. "}"
     end
 
-    -- Nama/kategori generik bukan identitas egg. Jangan dipakai sebagai kunci
-    -- uidCategory maupun argumen RequestEggRecord (dulu selalu jadi "cat:egg").
+     
+     
     local function genericEggName(s)
         if type(s) ~= "string" then return true end
         local v = s:lower():gsub("^%s+", ""):gsub("%s+$", "")
@@ -1508,8 +1489,8 @@ local function boot()
         return false
     end
 
-    -- Urutan katalog egg bertema di game (dari dump): makin belakang makin tinggi.
-    -- Dipakai hanya sebagai fallback kalau model tidak punya ProgressionOrder.
+     
+     
     local THEME_PROG = {
         penguin = 1, walrus = 2, bear = 3, tiger = 4, mammoth = 5,
         king = 6, yeti = 7, dragon = 8, snake = 9, cerberus = 10,
@@ -1525,7 +1506,7 @@ local function boot()
         return tail
     end
 
-    --[[ ===================== 8. SNAPSHOT SERVER ===================== ]]
+     
     local snapCache = {}
     local snapByName = {}
     local snapMeta = {}
@@ -1538,8 +1519,8 @@ local function boot()
         return net:FindFirstChild(name, true)
     end
 
-    -- Simpan data per kategori (AssetCategory / PetDisplayName) supaya egg tanpa
-    -- atribut rarity/value/weight tetap bisa diisi dari snapshot / record server.
+     
+     
     local function applyCategoryMeta(cat, v)
         if type(cat) ~= "string" or cat == "" or genericEggName(cat) or type(v) ~= "table" then return end
         local key = string.lower(cat)
@@ -1710,7 +1691,7 @@ local function boot()
         return true
     end
 
-    -- Runtime snapshot: cadangan kalau AreaEggSnapshot tidak membawa rarity/value.
+     
     local function refreshRuntimeSnapshot(verbose)
         local before = snapCount()
         local areaName = AREAS[state.area][1]
@@ -1721,8 +1702,8 @@ local function boot()
             { { AreaId = areaName } },
             { { Area = areaName } },
         }
-        -- Dua namespace snapshot: Eggs punya data egg, ActiveAssets punya data
-        -- aset aktif (termasuk target steal). Coba keduanya.
+         
+         
         local any = false
         for _, remoteName in ipairs({
             "Eggs: RequestRuntimeSnapshot",
@@ -1749,9 +1730,9 @@ local function boot()
         return any
     end
 
-    -- Probe RequestEggRecord untuk satu egg/kategori. Di-cache supaya tidak spam server.
-    -- UID diprioritaskan: dulu kuncinya "cat:egg" karena nama fallback, jadi argumen
-    -- Uid tidak pernah terlihat di log.
+     
+     
+     
     local recordLogAt, recordTryAuto, recordTryVerbose = -1e9, false, false
     local function noteRecord(msg, verbose)
         if verbose or os.clock() - recordLogAt > 25 then
@@ -1772,7 +1753,7 @@ local function boot()
             return nil
         end
 
-        -- Coba Uid penuh "AreaEgg_<guid>", guid saja, dan bentuk table.
+         
         local ids = {}
         if realUid then ids[#ids + 1] = realUid end
         if uid then
@@ -1834,7 +1815,7 @@ local function boot()
             count(categoryRarity), count(categoryValue), count(categoryWeight))
     end
 
-    --[[ ===================== 9. EGG INFO & FILTER ===================== ]]
+     
     local function truthy(v)
         if v == nil or v == false then return false end
         if type(v) == "number" then return v ~= 0 end
@@ -1943,8 +1924,8 @@ local function boot()
         local modelName = m:GetAttribute("PetModelName")
         local theme = m:GetAttribute("EggTheme")
 
-        -- Nama asli: PetDisplayName > DisplayName (tanpa "Egg") > PetModelName.
-        -- "Egg"/"Egg #1" adalah fallback, bukan identitas untuk probe record.
+         
+         
         local function eggTitle()
             local v = cleanEggName(petDisp)
             if not genericEggName(v) then return v end
@@ -2016,7 +1997,7 @@ local function boot()
         tryId(m:GetAttribute("UniqueId"))
         tryId(m:GetAttribute("Guid"))
 
-        -- Slot/folder induk kadang menyimpan data egg (progression, rarity, dll).
+         
         local anc = m.Parent
         for _ = 1, 3 do
             if not anc or anc == workspace then break end
@@ -2130,8 +2111,8 @@ local function boot()
             info.prog = THEME_PROG[string.lower(info.theme)] or 0
         end
 
-        -- Katalog client (ReplicatedStorage.Directory._Index) adalah sumber paling
-        -- akurat untuk rarity/value/weight. Probe Record sudah terbukti selalu nil.
+         
+         
         local function applyCatalog(name)
             if type(name) ~= "string" or name == "" then return end
             local rawKey = string.lower(name)
@@ -2167,8 +2148,8 @@ local function boot()
         if not nd and theme then nd = snapByName[tostring(theme):lower()] end
         if nd then scanTable(info, nd, 0) end
 
-        -- Dari atribut PetDisplayName/DisplayName kita tahu kategori egg-nya.
-        -- Simpan supaya ClaimFeedback / Probe Record bisa mengisi rarity + value.
+         
+         
         if eggUid and not genericEggName(info.name) and not uidCategory[eggUid] then
             uidCategory[eggUid] = string.lower(info.name)
         end
@@ -2206,8 +2187,8 @@ local function boot()
         return best, bd
     end
 
-    -- Kumpulan model egg di-cache. Dulu areaEggs() menyusuri seluruh pohon
-    -- AreaEggSlotsClient setiap dipanggil (home/gallery/steal/auto-area).
+     
+     
     local eggCache = { at = -1e9, folder = nil, all = {}, byModel = setmetatable({}, { __mode = "k" }), conns = {} }
 
     local function cachedEggEntry(m, pos)
@@ -2286,7 +2267,7 @@ local function boot()
         return filtered
     end
 
-    -- Reset cache info tanpa membuat table metatable baru tiap kali event masuk.
+     
     local function clearInfoCache()
         infoCache = setmetatable({}, { __mode = "k" })
         for _, e in ipairs(eggCache.all) do e.info = nil end
@@ -2298,7 +2279,7 @@ local function boot()
             if state.minProg > 1 and (info.prog == 0 or info.prog < PROG_STEPS[state.minProg]) then return false end
             if state.minVal > 1 and (info.val == 0 or info.val < VALUE_STEPS[state.minVal]) then return false end
         else
-            -- Data yang tidak tersedia TIDAK boleh membuat egg ditolak.
+             
             if state.minRar > 1 and info.rar > 0 and info.rar < state.minRar then return false end
             if state.minProg > 1 and info.prog > 0 and info.prog < PROG_STEPS[state.minProg] then return false end
             if state.minVal > 1 and info.val > 0 and info.val < VALUE_STEPS[state.minVal] then return false end
@@ -2318,7 +2299,7 @@ local function boot()
         local weight = i.weight or 0
         local chanceScore = chance > 0 and (1 / chance) or 0
         if sort == 1 then
-            -- Auto: egg event/night dulu, lalu rarity, progression, chance, value, berat.
+             
             return event * 1e21
                 + rar * 1e18
                 + prog * 1e12
@@ -2399,13 +2380,13 @@ local function boot()
         return best, #filtered
     end
 
-    --[[ ===================== 10. KATALOG REPLICATEDSTORAGE ===================== ]]
-    -- Metadata egg (rarity/value/weight/progression) ada di module client:
-    --   ReplicatedStorage.Directory._Index.<NamaPet>
-    --   ReplicatedStorage.Directory.Rarity._Index.<NamaTier>
-    -- Jadi tidak perlu menebak argumen RequestEggRecord yang selalu nil.
-    -- Semua helper dibungkus blok `do` supaya tidak menambah local di boot
-    -- (luac/Luau punya batas 200 local per function).
+     
+     
+     
+     
+     
+     
+     
     do
         local function safeRequireModule(mod)
             local co = coroutine.create(function()
@@ -2451,9 +2432,9 @@ local function boot()
             addCatalogKeys(keys, mod.Name)
             addCatalogKeys(keys, info.name)
             for _, f in ipairs({ "PetDisplayName", "DisplayName", "Name", "AssetCategory", "Category", "_id" }) do
-                -- Beberapa modul memakai registry dengan __index ketat; indeks
-                -- field yang tidak ada harus di-pcall supaya tidak menggagalkan
-                -- seluruh pembacaan katalog.
+                 
+                 
+                 
                 local okF, v = pcall(function() return data[f] end)
                 if okF and type(v) == "string" then addCatalogKeys(keys, v) end
             end
@@ -2481,8 +2462,8 @@ local function boot()
             return info, keys
         end
 
-        -- Assets / BaseConfigs.Default sering berisi tabel keyed by nama pet,
-        -- bukan ModuleScript per pet. Baca juga isinya supaya pet baru ikut masuk.
+         
+         
         local function readCatalogTables(verbose)
             local dir = catalogDir()
             if not dir then return 0 end
@@ -2531,8 +2512,8 @@ local function boot()
             end
             if not ok or type(data) ~= "table" then return end
 
-            -- RarityNumber dari game adalah urutan resmi. Pakai itu, bukan tebakan
-            -- common/uncommon/rare yang sebelumnya dipakai script.
+             
+             
             local rarities = data.Rarities
             if type(rarities) ~= "table" then return end
             catalog.rarityNumber = {}
@@ -2656,7 +2637,7 @@ local function boot()
             return res
         end
     end
-    --[[ ===================== 10. BASE & AREA ===================== ]]
+     
     local savedBase = nil
     do
         local b = envGet("BFE_V5_Base")
@@ -2749,7 +2730,7 @@ local function boot()
     local function setArea(i, silent, manual)
         i = ((i - 1) % #AREAS) + 1
         state.area = i
-        -- Dropdown area harus mengunci scope; "Semua Area" tidak boleh menimpa pilihan.
+         
         state.allAreas = false
         if manual then state.autoArea = false end
         for _, w in ipairs(areaRefs) do w:set(i) end
@@ -2759,12 +2740,12 @@ local function boot()
         gallerySig = ""
         if not silent then log("Area dipilih: " .. AREAS[i][1]) end
         if updateHome then updateHome() end
-        -- Auto area (silent) akan dibangun ulang oleh loop galeri; hindari
-        -- 2x rebuild kartu 3D saat boot.
+         
+         
         if not silent and galleryRefresh then pcall(galleryRefresh, true) end
     end
 
-    -- Pilih area yang berisi egg paling bagus (bukan selalu Forest).
+     
     local function pickBestArea(silent)
         local all = areaEggs(true)
         if #all == 0 then return nil end
@@ -2794,7 +2775,7 @@ local function boot()
         log("Teleport ke area " .. AREAS[state.area][1])
     end
 
-    --[[ ===================== 11. PROMPTS ===================== ]]
+     
     local function promptPart(p)
         local o = p.Parent
         for _ = 1, 8 do
@@ -2805,8 +2786,8 @@ local function boot()
         return nil
     end
 
-    -- Satu scan workspace saja untuk hatch/sell DAN SmartPromptPart.
-    -- Dulu scanPrompts() dan smartParts() masing-masing memanggil GetDescendants().
+     
+     
     local promptCache = { at = -1e9, hatch = {}, sell = {}, smart = {} }
     local function scanPrompts()
         if os.clock() - promptCache.at < 2 then return end
@@ -2888,7 +2869,7 @@ local function boot()
         return ok
     end
 
-    --[[ ===================== 12. STEAL ===================== ]]
+     
     local busy = false
     local stealIdx = 0
     local lastNoEggLog = 0
@@ -2912,13 +2893,13 @@ local function boot()
         local i = e.info or eggInfoCached(e.m)
         local targetUid = e.uid
         local targetArea = AREAS[state.area][1]
-        -- Ambil posisi base SEBELUM mendekat, supaya kabur bisa langsung dilakukan.
+         
         local b, baseSrc = basePos()
 
         local fired, anyPrompt, confirmed = false, false, false
         for attempt = 1, 3 do
             local pos = eggPos(e.m) or e.pos
-            -- Dekatkan ke egg asli; jangan fire prompt dari jarak jauh (server menolak).
+             
             teleport(pos + Vector3.new(0, 1, 2))
             task.wait(0.2)
 
@@ -2949,7 +2930,7 @@ local function boot()
                 task.wait(0.1)
             end
 
-            -- PENTING: kabur dulu dari penjaga, baru tunggu konfirmasi server.
+             
             if b then teleport(b) end
 
             local gotConfirm = false
@@ -2980,7 +2961,7 @@ local function boot()
                         tostring(lastCarry.uid or "?"):sub(1, 12), tostring(lastCarry.area or "?")))
                 end
             elseif not carryEventSeen then
-                -- Environment tanpa event CarryState: anggap prompt berhasil.
+                 
                 confirmed = fired
                 break
             elseif os.clock() - lastPromptLog > 4 then
@@ -3048,7 +3029,7 @@ local function boot()
         return doSteal(e, manual)
     end
 
-    -- Dipakai tombol Steal di kartu halaman Egg.
+     
     local function stealEgg(e)
         if not e then return end
         if busy then
@@ -3056,7 +3037,7 @@ local function boot()
             return
         end
 
-        -- Ambil entri terbaru supaya posisi egg tidak basi.
+         
         local fresh
         for _, x in ipairs(areaEggs()) do
             if x.m == e.m or (e.m and x.m.Name == e.m.Name) then fresh = x; break end
@@ -3079,7 +3060,7 @@ local function boot()
         end)
     end
 
-    --[[ ===================== 12b. DEBUG DATA (SEMUA AREA) ===================== ]]
+     
     local function debugCategoryOf(e, i)
         if not e then return nil end
         local function use(v)
@@ -3090,8 +3071,8 @@ local function boot()
         end
         local m = e.m
         if m then
-            -- Kategori asli: PetDisplayName > DisplayName > PetModelName > EggTheme.
-            -- "Egg"/"Egg #n" dibuang supaya probe tidak berubah jadi "cat:egg".
+             
+             
             local c = use(m:GetAttribute("PetDisplayName"))
                 or use(m:GetAttribute("DisplayName"))
                 or use(m:GetAttribute("PetModelName"))
@@ -3104,7 +3085,7 @@ local function boot()
         return use(i and i.name)
     end
 
-    -- Probe RequestEggRecord untuk semua area. Dipanggil otomatis (terbatas) atau manual dari tombol.
+     
     local function debugProbeAll(verbose)
         local eggs = areaEggs(true)
         if #eggs == 0 then
@@ -3132,7 +3113,7 @@ local function boot()
             if checked >= limit then break end
         end
 
-        -- Uid asli yang dikirim StealTargetEvent bukan "AreaEgg_<guid>"; coba itu juga.
+         
         local hintN = 0
         for hint in pairs(assetUidHints) do
             hintN = hintN + 1
@@ -3168,12 +3149,12 @@ local function boot()
         end
         log("DEBUG CACHE: " .. debugSummary())
     end
-    --[[ ===================== 13. UI BOOT ===================== ]]
+     
     ui = BFEUI.new({
         title = "Bike For Eggs",
         subtitle = "ClipperHub Mobile v5",
         icon = "clipperhub",
-        logoAssetId = "108197288037218", -- kosongkan untuk memakai ikon digambar
+        logoAssetId = "108197288037218",  
         onDestroy = function()
             running = false
             envSet("BFE_V5_Running", nil)
@@ -3219,7 +3200,7 @@ local function boot()
         end)
     end
 
-    --[[ ===================== 14. HOME PAGE ===================== ]]
+     
     local pgHome = ui:page("home", "Utama", "home")
     pgHome:section("Status")
     local homeStatus = pgHome:card({
@@ -3249,7 +3230,7 @@ local function boot()
     })
     pgHome:note("Nyalakan Ambil Egg Otomatis, lalu atur rarity minimum di halaman Filter. Kalau tidak ada yang cocok, script mengambil egg apa adanya.")
 
-    --[[ ===================== 15. STEAL PAGE ===================== ]]
+     
     local pgSteal = ui:page("steal", "Ambil", "egg")
     pgSteal:section("Ambil Egg")
     local stealToggle = pgSteal:toggle("Ambil Egg Otomatis", state.steal, function(v) setFlag("steal", v) end)
@@ -3272,7 +3253,7 @@ local function boot()
     pgSteal:button("Ambil Satu Sekarang", manualSteal, { variant = "primary" })
     pgSteal:note("Kalau 'Ambil Egg Terbaik' menyala, script memilih egg dengan skor tertinggi sesuai pengaturan di Filter. Kalau mati, egg diambil bergiliran.")
 
-    --[[ ===================== 16. AUTO PAGE ===================== ]]
+     
     local pgAuto = ui:page("auto", "Tetas & Jual", "gear")
     pgAuto:section("Tetaskan Egg")
     local hatchToggle = pgAuto:toggle("Tetaskan Egg Otomatis", state.hatch, function(v) setFlag("hatch", v) end)
@@ -3291,7 +3272,7 @@ local function boot()
 
     pgAuto:note("Tetas memakai prompt bertuliskan 'Hatch'. Jual memakai prompt 'Sell'. Prompt dicek ulang tiap 2 detik.")
 
-    --[[ ===================== 17. FILTER PAGE ===================== ]]
+     
     local function testFilter()
         task.spawn(function()
             if os.clock() - snapAt > 4 then
@@ -3410,7 +3391,7 @@ local function boot()
     pgFilter:note("Urutan Auto: egg event/night dulu, lalu Rarity, Progression, Chance, Value, Berat. Kalau rarity tidak terbaca, Progression yang menentukan.")
     pgFilter:note("Dropdown Area target mengunci scope ke area itu (Semua Area otomatis OFF). Tombol 'Pilih Area Terbaik' mencari area dengan egg skor tertinggi.")
 
-    --[[ ===================== 17b. EGG GALLERY PAGE ===================== ]]
+     
     local function modelImageId(m, info)
         if info.imageId then return info.imageId end
         for _, d in ipairs(m:GetDescendants()) do
@@ -3694,13 +3675,13 @@ local function boot()
     end
     galleryRefresh = function(force) return refreshGallery(force) end
 
-    -- Jangan clone 3D preview saat boot. Kartu dibuat hanya saat halaman Egg dibuka.
+     
     ui.onPageShow = function(id)
         if id == "egg" and galleryRefresh then pcall(galleryRefresh, false) end
     end
     galleryDirty = true
 
-    --[[ ===================== 18. AREA PAGE ===================== ]]
+     
     local pgArea = ui:page("area", "Area", "map")
     pgArea:section("Pilih Area")
     local areaDrop = pgArea:dropdown("Area", AREA_NAMES, state.area, function(_, idx) setArea(idx, false, true) end)
@@ -3727,7 +3708,7 @@ local function boot()
     })
     pgArea:note("Base dipakai untuk kembali setelah mengambil egg. Kalau belum diset, script mencari posisinya sendiri.")
 
-    --[[ ===================== 19. LOG PAGE ===================== ]]
+     
     local pgLog = ui:page("log", "Log", "log")
     pgLog:section("Log Aktivitas")
     local logFrame = pgLog:frame(math.max(200, math.floor(ui.height - 150)))
@@ -3791,7 +3772,7 @@ local function boot()
     end)
     pgLog:note("Tersimpan 4000 baris. Tampilan hanya 300 baris terakhir supaya ringan. Tombol Salin Semua mengambil seluruh log.")
 
-    --[[ ===================== 20. INFO PAGE ===================== ]]
+     
     local executorName = "?"
     if type(identifyexecutor) == "function" then
         local ok, name = pcall(identifyexecutor)
@@ -3851,7 +3832,7 @@ local function boot()
     pgInfo:button("Salin Info Debug", copyDebug)
     pgInfo:note("Anti double-run aktif. Kalau script dijalankan lagi saat UI masih hidup, akan muncul peringatan 'Script sudah berjalan!' dan script kedua berhenti.")
 
-    --[[ ===================== 21. DASHBOARD UPDATE ===================== ]]
+     
     local function refreshHome()
         if not homeStatus then return end
         if ui.current ~= "home" then return end
@@ -3887,7 +3868,7 @@ local function boot()
     end
     updateHome = refreshHome
 
-    --[[ ===================== 22. BACKGROUND LOOPS ===================== ]]
+     
     task.spawn(function()
         while running do
             task.wait(0.35)
@@ -4031,8 +4012,8 @@ local function boot()
                                 local rar = readRarity(t)
                                 local cat = t.AssetCategory or t.Category or t.DisplayName or t.PetDisplayName
 
-                                -- Eggs: RuntimeOwnerUpdated mengirim Records={Egg_<guid>={AssetCategory=...}}.
-                                -- Ini kunci langsung ke model AreaEgg_<guid> di plot.
+                                 
+                                 
                                 if type(parentKey) == "string" and string.sub(parentKey, 1, 4) == "Egg_" then
                                     local g = guidOf(parentKey)
                                     if g then
@@ -4050,8 +4031,8 @@ local function boot()
                                     end
                                 end
 
-                                -- AreaEggUpdated kadang mengirim Uid="AreaEgg_<guid>" langsung.
-                                -- Ini paling akurat: tidak perlu menebak lewat posisi.
+                                 
+                                 
                                 local areaUid = t.Uid or t.UID or t.EggUid
                                 if type(areaUid) == "string" and string.find(areaUid, "AreaEgg", 1, true) then
                                     local g = guidOf(areaUid)
@@ -4070,8 +4051,8 @@ local function boot()
                                     end
                                 end
 
-                                -- AreaEggUpdated juga bisa mengirim AssetCategory + BoundsCFrame
-                                -- tanpa Uid. Cocokkan lewat posisi egg terdekat di area yang sama.
+                                 
+                                 
                                 if type(cat) == "string" and cat ~= ""
                                     and string.find(name, "AreaEgg", 1, true) then
                                     local pos = vecOf(t.BoundsCFrame or t.CFrame or t.Position)
@@ -4097,7 +4078,7 @@ local function boot()
                                     local pr = tonumber(t.ProgressionOrder or t.OriginalImportNumber)
                                     if pr and pr > 0 then categoryProg[key] = pr end
                                 end
-                                -- Feedback tidak punya Uid: cocokkan lewat posisi egg terdekat.
+                                 
                                 local p = t.Position
                                 if type(p) == "table" and p.X and rar > 0 then
                                     local bestE, bd
@@ -4152,7 +4133,7 @@ local function boot()
         end
     end)
 
-    --[[ ===================== 23. START ===================== ]]
+     
     ui:setActive(state.steal)
     log("Bike For Eggs v5 dimuat. Player: " .. lp.Name .. " | Area: " .. AREAS[state.area][1])
     refreshLogUI()
@@ -4160,7 +4141,7 @@ local function boot()
     updateHome()
 
     task.spawn(function()
-        -- Beri game waktu selesai spawn sebelum kerja berat (snapshot/scan).
+         
         task.wait(1.2)
         if not running or not refreshSnapshot(false) then return end
         clearInfoCache()
@@ -4169,12 +4150,12 @@ local function boot()
         if state.autoArea then pcall(pickBestArea, false) end
         if ui.current == "home" and updateHome then updateHome() end
 
-        -- Probe debug ditunda supaya tidak bersamaan dengan snapshot + UI awal.
+         
         if state.probe then
             task.spawn(function()
                 task.wait(5)
                 if not running then return end
-                -- Baca katalog client sekali setelah UI tenang, bukan saat entry.
+                 
                 pcall(catalog.read, false)
                 pcall(debugProbeAll, false)
                 if ui.current == "home" and updateHome then updateHome() end
